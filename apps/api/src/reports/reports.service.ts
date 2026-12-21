@@ -11,6 +11,7 @@ import {
   roadFloodedExperienceToBoolean,
 } from '@plov-chrok/shared';
 import { sanitizeTextInput } from '../common/text-sanitizer';
+import { TelegramNotifierService } from '../notifications/telegram-notifier.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateFloodReportDto } from './dto/create-flood-report.dto';
 
@@ -19,6 +20,7 @@ export class ReportsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
+    private readonly telegramNotifier: TelegramNotifierService,
   ) {}
 
   private computeFingerprint(dto: CreateFloodReportDto): string {
@@ -69,7 +71,12 @@ export class ReportsService {
 
     const area = await this.prisma.administrativeArea.findUnique({
       where: { id: dto.administrativeAreaId },
-      select: { id: true },
+      select: {
+        id: true,
+        province: true,
+        district: true,
+        commune: true,
+      },
     });
 
     if (!area) {
@@ -242,6 +249,53 @@ export class ReportsService {
       }
 
       return report;
+    });
+
+    void this.telegramNotifier.notifyNewReport({
+      id: created.id,
+      submittedAt: created.submittedAt,
+      administrativeArea: {
+        province: area.province,
+        district: area.district,
+        commune: area.commune,
+      },
+      areaFloodFrequency: dto.areaFloodFrequency,
+      roadFloodedExperience: dto.roadFloodedExperience,
+      floodLocation: dto.floodLocation
+        ? {
+            latitude: dto.floodLocation.latitude,
+            longitude: dto.floodLocation.longitude,
+            roadName: sanitizeTextInput(
+              dto.floodLocation.roadName,
+              MAX_ROAD_NAME_LENGTH,
+            ),
+            locationDescription: sanitizeTextInput(
+              dto.floodLocation.locationDescription,
+              MAX_LOCATION_DESCRIPTION_LENGTH,
+            ),
+          }
+        : null,
+      floodDateType: hasFloodExperience ? dto.floodDateType ?? null : null,
+      floodDate:
+        hasFloodExperience &&
+        (dto.floodDateType === 'exact' || dto.floodDateType === 'estimated')
+          ? dto.floodDate ?? null
+          : null,
+      floodTimePeriod: hasFloodExperience
+        ? dto.floodTimePeriod ?? null
+        : null,
+      floodDepth: hasFloodExperience ? dto.floodDepth ?? null : null,
+      floodDuration: hasFloodExperience ? dto.floodDuration ?? null : null,
+      otherFloodLocation: dto.otherFloodLocation
+        ? {
+            latitude: dto.otherFloodLocation.latitude,
+            longitude: dto.otherFloodLocation.longitude,
+            roadName: sanitizeTextInput(
+              dto.otherFloodLocation.roadName,
+              MAX_ROAD_NAME_LENGTH,
+            ),
+          }
+        : null,
     });
 
     return {

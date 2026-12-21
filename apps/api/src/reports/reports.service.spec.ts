@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ReportsService } from './reports.service';
+import type { TelegramNotifierService } from '../notifications/telegram-notifier.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { CreateFloodReportDto } from './dto/create-flood-report.dto';
 
@@ -24,11 +25,16 @@ describe('ReportsService', () => {
 
     const prismaMock = {
       administrativeArea: {
-        findUnique: jest
-          .fn()
-          .mockResolvedValue(
-            overrides?.areaFound === false ? null : { id: validAreaId },
-          ),
+        findUnique: jest.fn().mockResolvedValue(
+          overrides?.areaFound === false
+            ? null
+            : {
+                id: validAreaId,
+                province: 'Phnom Penh',
+                district: 'Chamkar Mon',
+                commune: 'Tonle Basak',
+              },
+        ),
       },
       floodReport: {
         findFirst: jest
@@ -53,10 +59,15 @@ describe('ReportsService', () => {
       get: jest.fn().mockReturnValue('test-fingerprint-secret'),
     } as unknown as ConfigService;
 
+    const telegramMock = {
+      notifyNewReport: jest.fn().mockResolvedValue(undefined),
+    } as unknown as TelegramNotifierService;
+
     return {
-      service: new ReportsService(prismaMock, configMock),
+      service: new ReportsService(prismaMock, configMock, telegramMock),
       prismaMock,
       txMock,
+      telegramMock,
     };
   }
 

@@ -80,7 +80,12 @@ describe('API Security & Integration (mocked DB)', () => {
         }),
       ),
       administrativeArea: {
-        findUnique: jest.fn().mockResolvedValue({ id: validAreaId }),
+        findUnique: jest.fn().mockResolvedValue({
+          id: validAreaId,
+          province: 'Phnom Penh',
+          district: 'Chamkar Mon',
+          commune: 'Tonle Basak',
+        }),
         findMany: jest.fn().mockResolvedValue([{ province: 'Phnom Penh' }]),
       },
       adminUser: {

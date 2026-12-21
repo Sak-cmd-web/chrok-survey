@@ -27,5 +27,10 @@ Thumbs.db
 coverage/
 .nyc_output/
 
+# Vercel local link metadata
+.vercel/
+
 # Prisma generated artifacts if any
 apps/api/prisma/generated/
+.vercel
+.env*
