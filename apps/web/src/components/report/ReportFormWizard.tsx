@@ -1059,44 +1059,49 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               completed={q5Done}
             />
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-600 mr-1">
-                {t.q5.yearLabel}:
-              </span>
-              {availableFloodYears.map((yr) => {
-                const activeYear = floodYear === yr;
-                const countInYear = selectedFloodMonths.filter((ym) =>
-                  ym.startsWith(`${yr}-`),
-                ).length;
-                return (
-                  <button
-                    key={yr}
-                    type="button"
-                    aria-pressed={activeYear}
-                    onClick={() => setFloodYear(yr)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
-                      activeYear
-                        ? 'border-brand-700 bg-brand-700 text-white shadow-sm'
-                        : countInYear > 0
-                          ? 'border-brand-400 bg-brand-50 text-brand-900'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span>{yr}</span>
-                    {countInYear > 0 && (
-                      <span
-                        className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                          activeYear
-                            ? 'bg-white/25 text-white'
-                            : 'bg-brand-600 text-white'
-                        }`}
-                      >
-                        {countInYear}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-slate-600 mr-1">
+                  {t.q5.yearLabel}:
+                </span>
+                {availableFloodYears.map((yr) => {
+                  const activeYear = floodYear === yr;
+                  const countInYear = selectedFloodMonths.filter((ym) =>
+                    ym.startsWith(`${yr}-`),
+                  ).length;
+                  return (
+                    <button
+                      key={yr}
+                      type="button"
+                      aria-pressed={activeYear}
+                      onClick={() => setFloodYear(yr)}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
+                        activeYear
+                          ? 'border-brand-700 bg-brand-700 text-white shadow-sm'
+                          : countInYear > 0
+                            ? 'border-brand-400 bg-brand-50 text-brand-900'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span>{yr}</span>
+                      {countInYear > 0 && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                            activeYear
+                              ? 'bg-white/25 text-white'
+                              : 'bg-brand-600 text-white'
+                          }`}
+                        >
+                          {countInYear}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-slate-500">
+                {t.q5.yearHint} · {t.q5.multiSelectTag}
+              </p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1168,33 +1173,52 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             </div>
 
             {selectedFloodMonths.length > 0 && floodDateType !== 'not_sure' && (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                {selectedFloodMonths.map((ym) => {
-                  const [yrPart, moPart] = ym.split('-');
-                  const monthName =
-                    t.q5.months[Number(moPart) - 1] ?? moPart;
-                  return (
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-slate-700">
+                    {t.q5.selectedCountLabel(selectedFloodMonths.length)}
+                  </span>
+                  {selectedFloodMonths.length > 1 && (
                     <button
-                      key={ym}
                       type="button"
                       onClick={() => {
-                        const nextMonths = selectedFloodMonths.filter(
-                          (item) => item !== ym,
-                        );
-                        setSelectedFloodMonths(nextMonths);
-                        setFloodDateType(
-                          nextMonths.length > 0 ? 'estimated' : '',
-                        );
+                        setSelectedFloodMonths([]);
+                        setFloodDateType('');
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900 hover:bg-brand-100"
+                      className="text-slate-500 hover:text-slate-800 underline"
                     >
-                      <span>
-                        {monthName} {yrPart}
-                      </span>
-                      <span aria-hidden="true">×</span>
+                      {t.q5.clearAll}
                     </button>
-                  );
-                })}
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedFloodMonths.map((ym) => {
+                    const [yrPart, moPart] = ym.split('-');
+                    const monthName =
+                      t.q5.months[Number(moPart) - 1] ?? moPart;
+                    return (
+                      <button
+                        key={ym}
+                        type="button"
+                        onClick={() => {
+                          const nextMonths = selectedFloodMonths.filter(
+                            (item) => item !== ym,
+                          );
+                          setSelectedFloodMonths(nextMonths);
+                          setFloodDateType(
+                            nextMonths.length > 0 ? 'estimated' : '',
+                          );
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900 hover:bg-brand-100"
+                      >
+                        <span>
+                          {monthName} {yrPart}
+                        </span>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </section>

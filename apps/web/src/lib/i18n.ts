@@ -86,7 +86,11 @@ export interface Translations {
     category: string;
     title: string;
     subtitle: string;
+    multiSelectTag: string;
     yearLabel: string;
+    yearHint: string;
+    selectedCountLabel: (count: number) => string;
+    clearAll: string;
     months: string[];
     notSure: string;
   };
@@ -277,11 +281,16 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       observedMapConfirm: 'Confirm flooded road location',
     },
     q5: {
-      category: 'Flood Month',
-      title: 'Which month did the flooding happen?',
+      category: 'Flood Month (Select All That Apply)',
+      title: 'Which month(s) did the flooding happen?',
       subtitle:
-        'Pick one or more months and years you remember, or choose Not sure.',
+        'You can choose multiple months in one year or switch years below to pick months across different years — or choose Not sure.',
+      multiSelectTag: 'Multiple choices allowed',
       yearLabel: 'Year',
+      yearHint: 'Switch years to add months from other years',
+      selectedCountLabel: (count) =>
+        `${count} month${count === 1 ? '' : 's'} selected`,
+      clearAll: 'Clear all',
       months: [
         'January',
         'February',
@@ -519,11 +528,15 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       observedMapConfirm: 'បញ្ជាក់ទីតាំងផ្លូវលិចទឹក',
     },
     q5: {
-      category: 'ខែលិចទឹក',
-      title: 'តើការលិចទឹកកើតឡើងនៅខែប៉ុន្មាន?',
+      category: 'ខែលិចទឹក (អាចជ្រើសរើសច្រើន)',
+      title: 'តើការលិចទឹកកើតឡើងនៅខែណាខ្លះ?',
       subtitle:
-        'សូមជ្រើសរើសខែ និងឆ្នាំចំនួនមួយ ឬច្រើនដែលអ្នកចាំ ឬជ្រើសរើស មិនប្រាកដ។',
+        'អ្នកអាចជ្រើសរើសខែច្រើនក្នុងឆ្នាំតែមួយ ឬប្តូរឆ្នាំខាងក្រោមដើម្បីរើសខែឆ្លងឆ្នាំបាន — ឬជ្រើសរើស មិនប្រាកដ។',
+      multiSelectTag: 'អាចជ្រើសរើសច្រើនចម្លើយ',
       yearLabel: 'ឆ្នាំ',
+      yearHint: 'ប្តូរឆ្នាំដើម្បីជ្រើសរើសខែពីឆ្នាំផ្សេងទៀត',
+      selectedCountLabel: (count) => `បានជ្រើសរើស ${count} ខែ`,
+      clearAll: 'សម្អាតទាំងអស់',
       months: [
         'ខែ ១ (មករា)',
         'ខែ ២ (កុម្ភៈ)',
