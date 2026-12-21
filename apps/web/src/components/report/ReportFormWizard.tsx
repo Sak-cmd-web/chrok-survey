@@ -235,13 +235,11 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const now = new Date();
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1;
-  const todayIso = now.toISOString().slice(0, 10);
   const availableFloodYears = Array.from({ length: 5 }, (_, i) => currentYear - i);
 
   const [floodYear, setFloodYear] = useState<number>(currentYear);
-  const [floodMonth, setFloodMonth] = useState<number | null>(null);
+  const [selectedFloodMonths, setSelectedFloodMonths] = useState<string[]>([]);
   const [floodDateType, setFloodDateType] = useState<FloodDateType | ''>('');
-  const [floodDate, setFloodDate] = useState('');
   const [floodTimePeriod, setFloodTimePeriod] = useState<
     FloodTimePeriod | ''
   >('');
@@ -339,9 +337,8 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     setFloodRoadName('');
     setFloodLocationDescription('');
     setFloodYear(currentYear);
-    setFloodMonth(null);
+    setSelectedFloodMonths([]);
     setFloodDateType('');
-    setFloodDate('');
     setFloodTimePeriod('');
     setFloodDepth('');
     setFloodDuration('');
@@ -376,9 +373,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       : false;
 
   const q5Done = Boolean(
-    floodDateType === 'not_sure' ||
-      ((floodDateType === 'exact' || floodDateType === 'estimated') &&
-        floodDate),
+    floodDateType === 'not_sure' || selectedFloodMonths.length > 0,
   );
   const q6Done = Boolean(floodTimePeriod);
   const q7Done = Boolean(floodDepth);
@@ -490,22 +485,12 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     }
 
     if (showWhenQuestions) {
-      if (!floodDateType) {
+      if (!floodDateType && selectedFloodMonths.length === 0) {
         setValidationError(t.validation.q5Type);
         return;
       }
-      if (
-        (floodDateType === 'exact' || floodDateType === 'estimated') &&
-        !floodDate
-      ) {
+      if (floodDateType !== 'not_sure' && selectedFloodMonths.length === 0) {
         setValidationError(t.validation.q5Date);
-        return;
-      }
-      if (
-        (floodDateType === 'exact' || floodDateType === 'estimated') &&
-        floodDate > todayIso
-      ) {
-        setValidationError(t.validation.q5Future);
         return;
       }
       if (!floodTimePeriod) {
@@ -540,6 +525,12 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       (isPathwayYes && floodPin) ||
       (isPathwayObserved && observedFloodChoice === 'provide' && floodPin);
 
+    const sortedFloodMonths = [...selectedFloodMonths].sort();
+    const effectiveFloodDate =
+      floodDateType !== 'not_sure' && sortedFloodMonths.length > 0
+        ? `${sortedFloodMonths[sortedFloodMonths.length - 1]}-01`
+        : undefined;
+
     const payload: PublicFloodReportInput = {
       ageGroup: ageGroup as AgeGroup,
       administrativeAreaId,
@@ -558,11 +549,10 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         : {}),
       ...(showWhenQuestions
         ? {
-            floodDateType: floodDateType as FloodDateType,
-            floodDate:
-              floodDateType === 'exact' || floodDateType === 'estimated'
-                ? floodDate
-                : undefined,
+            floodDateType: (floodDateType || 'estimated') as FloodDateType,
+            floodDate: effectiveFloodDate,
+            floodMonths:
+              floodDateType === 'not_sure' ? [] : sortedFloodMonths,
             floodTimePeriod: floodTimePeriod as FloodTimePeriod,
           }
         : {}),
@@ -992,9 +982,8 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                   setFloodRoadFrequency('');
                   setFloodRoadName('');
                   setFloodLocationDescription('');
-                  setFloodMonth(null);
+                  setSelectedFloodMonths([]);
                   setFloodDateType('');
-                  setFloodDate('');
                   setFloodTimePeriod('');
                 } else {
                   setObservedFloodChoice('provide');
@@ -1026,9 +1015,8 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                   setFloodRoadFrequency('');
                   setFloodRoadName('');
                   setFloodLocationDescription('');
-                  setFloodMonth(null);
+                  setSelectedFloodMonths([]);
                   setFloodDateType('');
-                  setFloodDate('');
                   setFloodTimePeriod('');
                 }
               }}
@@ -1125,32 +1113,35 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               </span>
               {availableFloodYears.map((yr) => {
                 const activeYear = floodYear === yr;
+                const countInYear = selectedFloodMonths.filter((ym) =>
+                  ym.startsWith(`${yr}-`),
+                ).length;
                 return (
                   <button
                     key={yr}
                     type="button"
                     aria-pressed={activeYear}
-                    onClick={() => {
-                      setFloodYear(yr);
-                      if (floodMonth !== null) {
-                        if (yr === currentYear && floodMonth > currentMonth) {
-                          setFloodMonth(null);
-                          setFloodDateType('');
-                          setFloodDate('');
-                        } else {
-                          const mm = String(floodMonth).padStart(2, '0');
-                          setFloodDateType('estimated');
-                          setFloodDate(`${yr}-${mm}-01`);
-                        }
-                      }
-                    }}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
+                    onClick={() => setFloodYear(yr)}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
                       activeYear
                         ? 'border-brand-700 bg-brand-700 text-white shadow-sm'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        : countInYear > 0
+                          ? 'border-brand-400 bg-brand-50 text-brand-900'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    {yr}
+                    <span>{yr}</span>
+                    {countInYear > 0 && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                          activeYear
+                            ? 'bg-white/25 text-white'
+                            : 'bg-brand-600 text-white'
+                        }`}
+                      >
+                        {countInYear}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -1159,28 +1150,26 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {t.q5.months.map((monthLabel, idx) => {
                 const monthNum = idx + 1;
+                const mm = String(monthNum).padStart(2, '0');
+                const ymKey = `${floodYear}-${mm}`;
                 const isFutureMonth =
                   floodYear === currentYear && monthNum > currentMonth;
                 const selected =
-                  floodDateType === 'estimated' && floodMonth === monthNum;
+                  floodDateType !== 'not_sure' &&
+                  selectedFloodMonths.includes(ymKey);
 
                 return (
                   <button
-                    key={monthNum}
+                    key={ymKey}
                     type="button"
                     disabled={isFutureMonth}
                     aria-pressed={selected}
                     onClick={() => {
-                      if (selected) {
-                        setFloodMonth(null);
-                        setFloodDateType('');
-                        setFloodDate('');
-                      } else {
-                        const mm = String(monthNum).padStart(2, '0');
-                        setFloodMonth(monthNum);
-                        setFloodDateType('estimated');
-                        setFloodDate(`${floodYear}-${mm}-01`);
-                      }
+                      const nextMonths = selected
+                        ? selectedFloodMonths.filter((item) => item !== ymKey)
+                        : [...selectedFloodMonths, ymKey].sort();
+                      setSelectedFloodMonths(nextMonths);
+                      setFloodDateType(nextMonths.length > 0 ? 'estimated' : '');
                     }}
                     className={`rounded-xl border px-3.5 py-3 text-xs sm:text-sm font-medium transition-all flex items-center justify-between disabled:opacity-40 disabled:cursor-not-allowed ${
                       selected
@@ -1205,11 +1194,9 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 onClick={() => {
                   if (floodDateType === 'not_sure') {
                     setFloodDateType('');
-                    setFloodDate('');
                   } else {
-                    setFloodMonth(null);
+                    setSelectedFloodMonths([]);
                     setFloodDateType('not_sure');
-                    setFloodDate('');
                   }
                 }}
                 className={`col-span-2 sm:col-span-4 rounded-xl border px-4 py-3 text-sm font-medium transition-all flex items-center justify-between ${
@@ -1227,6 +1214,37 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 )}
               </button>
             </div>
+
+            {selectedFloodMonths.length > 0 && floodDateType !== 'not_sure' && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {selectedFloodMonths.map((ym) => {
+                  const [yrPart, moPart] = ym.split('-');
+                  const monthName =
+                    t.q5.months[Number(moPart) - 1] ?? moPart;
+                  return (
+                    <button
+                      key={ym}
+                      type="button"
+                      onClick={() => {
+                        const nextMonths = selectedFloodMonths.filter(
+                          (item) => item !== ym,
+                        );
+                        setSelectedFloodMonths(nextMonths);
+                        setFloodDateType(
+                          nextMonths.length > 0 ? 'estimated' : '',
+                        );
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900 hover:bg-brand-100"
+                    >
+                      <span>
+                        {monthName} {yrPart}
+                      </span>
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </section>
 
           <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">

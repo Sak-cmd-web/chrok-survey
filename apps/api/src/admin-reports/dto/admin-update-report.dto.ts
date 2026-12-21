@@ -1,9 +1,12 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsIn,
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   ValidateIf,
   ValidateNested,
@@ -62,6 +65,13 @@ export class AdminUpdateReportDto {
   @ValidateIf((_, value) => value !== null)
   @IsValidPastOrPresentDate()
   floodDate?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(60)
+  @IsString({ each: true })
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, { each: true })
+  floodMonths?: string[];
 
   @IsOptional()
   @ValidateIf((_, value) => value !== null)

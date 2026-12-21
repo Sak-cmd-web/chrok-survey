@@ -1,10 +1,14 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
   IsIn,
   IsNumber,
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -156,12 +160,30 @@ export class CreateFloodReportDto {
   @ValidateIf(
     (o: CreateFloodReportDto) =>
       (o.roadFloodedExperience === 'Yes' || o.floodLocation !== undefined) &&
-      (o.floodDateType === 'exact' || o.floodDateType === 'estimated'),
+      (o.floodDateType === 'exact' || o.floodDateType === 'estimated') &&
+      (!o.floodMonths || o.floodMonths.length === 0),
   )
   @IsValidPastOrPresentDate({
     message: 'Please provide a valid flood date that is not in the future',
   })
   floodDate?: string;
+
+  @ValidateIf(
+    (o: CreateFloodReportDto) =>
+      ((o.roadFloodedExperience === 'Yes' || o.floodLocation !== undefined) &&
+        (o.floodDateType === 'exact' || o.floodDateType === 'estimated') &&
+        !o.floodDate) ||
+      o.floodMonths !== undefined,
+  )
+  @IsArray({ message: 'Flood months must be a list of months' })
+  @ArrayMinSize(1, { message: 'Please select at least one flood month' })
+  @ArrayMaxSize(60, { message: 'You can select up to 60 months' })
+  @IsString({ each: true })
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, {
+    each: true,
+    message: 'Each flood month must use YYYY-MM format',
+  })
+  floodMonths?: string[];
 
   @ValidateIf(
     (o: CreateFloodReportDto) =>

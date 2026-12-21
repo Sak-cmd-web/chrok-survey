@@ -40,6 +40,7 @@ describe('API Security & Integration (mocked DB)', () => {
       roadFloodedBefore: true,
       floodDate: new Date('2026-10-12T00:00:00.000Z'),
       floodDateType: 'exact',
+      floodMonths: ['2026-10'],
       floodTimePeriod: 'Evening',
       floodDepth: 'Knee level',
       floodDuration: '1–3 hours',

@@ -50,6 +50,7 @@ export interface FloodReportDto {
   roadFloodedBefore: boolean | null;
   floodDate: string | null;
   floodDateType: FloodDateType | null;
+  floodMonths: string[];
   floodTimePeriod: FloodTimePeriod | null;
   floodDepth: FloodDepth | null;
   floodDuration: FloodDuration | null;

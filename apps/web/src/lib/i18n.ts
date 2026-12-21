@@ -279,7 +279,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     q5: {
       category: 'Flood Month',
       title: 'Which month did the flooding happen?',
-      subtitle: 'Pick the month and year you remember, or choose Not sure.',
+      subtitle:
+        'Pick one or more months and years you remember, or choose Not sure.',
       yearLabel: 'Year',
       months: [
         'January',
@@ -520,7 +521,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     q5: {
       category: 'ខែលិចទឹក',
       title: 'តើការលិចទឹកកើតឡើងនៅខែប៉ុន្មាន?',
-      subtitle: 'សូមជ្រើសរើសខែ និងឆ្នាំដែលអ្នកចាំ ឬជ្រើសរើស មិនប្រាកដ។',
+      subtitle:
+        'សូមជ្រើសរើសខែ និងឆ្នាំចំនួនមួយ ឬច្រើនដែលអ្នកចាំ ឬជ្រើសរើស មិនប្រាកដ។',
       yearLabel: 'ឆ្នាំ',
       months: [
         'ខែ ១ (មករា)',

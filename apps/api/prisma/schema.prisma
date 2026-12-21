@@ -28,6 +28,7 @@ model FloodReport {
   roadFloodedBefore     Boolean?            @map("road_flooded_before")
   floodDate             DateTime?           @map("flood_date") @db.Date
   floodDateType         String?             @map("flood_date_type") @db.VarChar(16)
+  floodMonths           String[]            @default([]) @map("flood_months")
   floodTimePeriod       String?             @map("flood_time_period") @db.VarChar(32)
   floodDepth            String?             @map("flood_depth") @db.VarChar(64)
   floodDuration         String?             @map("flood_duration") @db.VarChar(64)

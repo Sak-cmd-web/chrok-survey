@@ -68,6 +68,17 @@ export const dateStringSchema = z
     return parsed <= today;
   }, 'Flood date cannot be in the future');
 
+export const monthStringSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Please choose a valid month (YYYY-MM)')
+  .refine((val) => {
+    const [y, m] = val.split('-').map(Number);
+    const nowIct = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    const currentYear = nowIct.getUTCFullYear();
+    const currentMonth = nowIct.getUTCMonth() + 1;
+    return y < currentYear || (y === currentYear && m <= currentMonth);
+  }, 'Flood month cannot be in the future');
+
 export const publicFloodReportSchema = z
   .object({
     ageGroup: z.enum(AGE_GROUP_OPTIONS, {
@@ -85,6 +96,7 @@ export const publicFloodReportSchema = z
     floodLocation: floodLocationInputSchema.optional(),
     floodDateType: z.enum(FLOOD_DATE_TYPE_OPTIONS).optional(),
     floodDate: dateStringSchema.optional(),
+    floodMonths: z.array(monthStringSchema).max(60).optional(),
     floodTimePeriod: z.enum(FLOOD_TIME_PERIOD_OPTIONS).optional(),
     floodDepth: z.enum(FLOOD_DEPTH_OPTIONS).optional(),
     floodDuration: z.enum(FLOOD_DURATION_OPTIONS).optional(),
@@ -109,11 +121,15 @@ export const publicFloodReportSchema = z
           message: 'Please tell us when the flooding happened or select Not sure',
         });
       }
-      if ((data.floodDateType === 'exact' || data.floodDateType === 'estimated') && !data.floodDate) {
+      if (
+        (data.floodDateType === 'exact' || data.floodDateType === 'estimated') &&
+        !data.floodDate &&
+        (!data.floodMonths || data.floodMonths.length === 0)
+      ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ['floodDate'],
-          message: 'Please pick a date or select Not sure',
+          path: ['floodMonths'],
+          message: 'Please select at least one month or choose Not sure',
         });
       }
       if (!data.floodTimePeriod) {
@@ -170,6 +186,7 @@ export const adminUpdateReportSchema = z.object({
   roadFloodedExperience: z.enum(ROAD_FLOODED_EXPERIENCE_OPTIONS).optional(),
   floodDateType: z.enum(FLOOD_DATE_TYPE_OPTIONS).nullable().optional(),
   floodDate: dateStringSchema.nullable().optional(),
+  floodMonths: z.array(monthStringSchema).max(60).optional(),
   floodTimePeriod: z.enum(FLOOD_TIME_PERIOD_OPTIONS).nullable().optional(),
   floodDepth: z.enum(FLOOD_DEPTH_OPTIONS).nullable().optional(),
   floodDuration: z.enum(FLOOD_DURATION_OPTIONS).nullable().optional(),

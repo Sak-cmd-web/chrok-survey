@@ -41,6 +41,7 @@ export class ReportsService {
         : null,
       floodDateType: dto.floodDateType ?? null,
       floodDate: dto.floodDate ?? null,
+      floodMonths: dto.floodMonths ? Array.from(new Set(dto.floodMonths)).sort() : [],
       floodTimePeriod: dto.floodTimePeriod ?? null,
       floodDepth: dto.floodDepth ?? null,
       floodDuration: dto.floodDuration ?? null,
@@ -141,12 +142,37 @@ export class ReportsService {
     }
 
     const hasTimingInfo = hasFloodExperience || Boolean(dto.floodLocation);
-    const floodDateParsed =
+    const isDatedFlood =
       hasTimingInfo &&
-      (dto.floodDateType === 'exact' || dto.floodDateType === 'estimated') &&
-      dto.floodDate
-        ? new Date(`${dto.floodDate}T00:00:00.000Z`)
-        : null;
+      (dto.floodDateType === 'exact' || dto.floodDateType === 'estimated');
+
+    let normalizedFloodMonths: string[] = [];
+    if (isDatedFlood) {
+      normalizedFloodMonths = Array.from(new Set(dto.floodMonths ?? [])).sort();
+      if (normalizedFloodMonths.length === 0 && dto.floodDate) {
+        normalizedFloodMonths = [dto.floodDate.slice(0, 7)];
+      }
+      const nowIct = new Date(Date.now() + 7 * 60 * 60 * 1000);
+      const currentYearIct = nowIct.getUTCFullYear();
+      const currentMonthIct = nowIct.getUTCMonth() + 1;
+      for (const ym of normalizedFloodMonths) {
+        const [y, m] = ym.split('-').map(Number);
+        if (y > currentYearIct || (y === currentYearIct && m > currentMonthIct)) {
+          throw new BadRequestException('Flood month cannot be in the future');
+        }
+      }
+    }
+
+    const effectiveFloodDate = isDatedFlood
+      ? dto.floodDate ??
+        (normalizedFloodMonths.length > 0
+          ? `${normalizedFloodMonths[normalizedFloodMonths.length - 1]}-01`
+          : null)
+      : null;
+
+    const floodDateParsed = effectiveFloodDate
+      ? new Date(`${effectiveFloodDate}T00:00:00.000Z`)
+      : null;
 
     const created = await this.prisma.$transaction(async (tx) => {
       const report = await tx.floodReport.create({
@@ -159,6 +185,7 @@ export class ReportsService {
           ),
           floodDate: floodDateParsed,
           floodDateType: hasTimingInfo ? dto.floodDateType ?? null : null,
+          floodMonths: normalizedFloodMonths,
           floodTimePeriod: hasTimingInfo ? dto.floodTimePeriod ?? null : null,
           floodDepth: hasFloodExperience ? dto.floodDepth ?? null : null,
           floodDuration: hasFloodExperience ? dto.floodDuration ?? null : null,
@@ -283,11 +310,8 @@ export class ReportsService {
           }
         : null,
       floodDateType: hasTimingInfo ? dto.floodDateType ?? null : null,
-      floodDate:
-        hasTimingInfo &&
-        (dto.floodDateType === 'exact' || dto.floodDateType === 'estimated')
-          ? dto.floodDate ?? null
-          : null,
+      floodDate: effectiveFloodDate,
+      floodMonths: normalizedFloodMonths,
       floodTimePeriod: hasTimingInfo ? dto.floodTimePeriod ?? null : null,
       floodDepth: hasFloodExperience ? dto.floodDepth ?? null : null,
       floodDuration: hasFloodExperience ? dto.floodDuration ?? null : null,

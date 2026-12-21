@@ -31,6 +31,7 @@ export interface NewReportNotificationPayload {
   } | null;
   floodDateType?: FloodDateType | null;
   floodDate?: string | null;
+  floodMonths?: string[];
   floodTimePeriod?: FloodTimePeriod | null;
   floodDepth?: FloodDepth | null;
   floodDuration?: FloodDuration | null;
@@ -112,9 +113,13 @@ export class TelegramNotifierService {
 
     if (payload.roadFloodedExperience === 'Yes' || payload.floodLocation) {
       const monthText =
-        payload.floodDateType === 'not_sure' || !payload.floodDate
+        payload.floodDateType === 'not_sure'
           ? 'Not sure'
-          : payload.floodDate.slice(0, 7);
+          : payload.floodMonths && payload.floodMonths.length > 0
+            ? payload.floodMonths.join(', ')
+            : payload.floodDate
+              ? payload.floodDate.slice(0, 7)
+              : 'Not sure';
       lines.push(`<b>Q06 Flood Month:</b> ${escapeTelegramHtml(monthText)}`);
       lines.push(
         `<b>Q07 Time Seen:</b> ${escapeTelegramHtml(payload.floodTimePeriod ?? 'Not sure')}`,

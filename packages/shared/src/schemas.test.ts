@@ -95,7 +95,7 @@ describe('publicFloodReportSchema', () => {
         floodFrequency: 'Every rainy season',
       },
       floodDateType: 'estimated',
-      floodDate: '2025-10-15',
+      floodMonths: ['2025-09', '2025-10'],
       floodTimePeriod: 'Evening',
       floodDepth: 'Motorcycle exhaust level',
       floodDuration: '3–6 hours',

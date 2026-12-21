@@ -93,6 +93,7 @@ export class AdminReportsService {
         ? report.floodDate.toISOString().slice(0, 10)
         : null,
       floodDateType: (report.floodDateType as FloodDateType | null) ?? null,
+      floodMonths: report.floodMonths ?? [],
       floodTimePeriod:
         (report.floodTimePeriod as FloodTimePeriod | null) ?? null,
       floodDepth: (report.floodDepth as FloodDepth | null) ?? null,
@@ -383,9 +384,18 @@ export class AdminReportsService {
         GROUP BY "flood_time_period"
       `,
       this.prisma.$queryRaw<Array<{ month: number; count: bigint }>>`
-        SELECT EXTRACT(MONTH FROM "flood_date")::int AS month, COUNT(*) AS count
-        FROM "flood_reports"
-        WHERE "flood_date" IS NOT NULL
+        SELECT month, COUNT(*) AS count
+        FROM (
+          SELECT SPLIT_PART(unnested_month, '-', 2)::int AS month
+          FROM "flood_reports",
+               LATERAL UNNEST("flood_months") AS unnested_month
+          WHERE cardinality("flood_months") > 0
+          UNION ALL
+          SELECT EXTRACT(MONTH FROM "flood_date")::int AS month
+          FROM "flood_reports"
+          WHERE cardinality("flood_months") = 0
+            AND "flood_date" IS NOT NULL
+        ) months
         GROUP BY 1
         ORDER BY 1 ASC
       `,
@@ -561,6 +571,7 @@ export class AdminReportsService {
         data.floodDateType = dto.floodDateType;
         if (dto.floodDateType === 'not_sure' || dto.floodDateType === null) {
           data.floodDate = null;
+          data.floodMonths = [];
         }
       }
       if (dto.floodDate !== undefined) {
@@ -568,6 +579,15 @@ export class AdminReportsService {
           dto.floodDate === null
             ? null
             : new Date(`${dto.floodDate}T00:00:00.000Z`);
+      }
+      if (dto.floodMonths !== undefined) {
+        const cleanedMonths = Array.from(new Set(dto.floodMonths)).sort();
+        data.floodMonths = cleanedMonths;
+        if (cleanedMonths.length > 0 && dto.floodDate === undefined) {
+          data.floodDate = new Date(
+            `${cleanedMonths[cleanedMonths.length - 1]}-01T00:00:00.000Z`,
+          );
+        }
       }
       if (dto.floodTimePeriod !== undefined) {
         data.floodTimePeriod = dto.floodTimePeriod;
@@ -701,6 +721,7 @@ export class AdminReportsService {
       'area_flood_frequency',
       'road_flooded_before',
       'flood_date',
+      'flood_months',
       'flood_date_type',
       'flood_time_period',
       'flood_depth',
@@ -736,6 +757,11 @@ export class AdminReportsService {
           ? 'Yes'
           : 'No',
       row.floodDate ? row.floodDate.toISOString().slice(0, 10) : '',
+      row.floodMonths.length > 0
+        ? row.floodMonths.join('; ')
+        : row.floodDate
+          ? row.floodDate.toISOString().slice(0, 7)
+          : '',
       row.floodDateType ?? '',
       row.floodTimePeriod ?? '',
       row.floodDepth ?? '',
@@ -784,6 +810,7 @@ export class AdminReportsService {
             areaFloodFrequency: report.areaFloodFrequency,
             ageGroup: report.ageGroup,
             floodDate: report.floodDate,
+            floodMonths: report.floodMonths,
             floodDateType: report.floodDateType,
             floodTimePeriod: report.floodTimePeriod,
             floodDepth: report.floodDepth,

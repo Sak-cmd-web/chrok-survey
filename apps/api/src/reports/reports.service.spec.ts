@@ -145,7 +145,7 @@ describe('ReportsService', () => {
         floodFrequency: 'Every few years',
       },
       floodDateType: 'estimated',
-      floodDate: '2026-10-01',
+      floodMonths: ['2026-09', '2026-10'],
       floodTimePeriod: 'Afternoon',
     });
 
@@ -155,6 +155,7 @@ describe('ReportsService', () => {
         data: expect.objectContaining({
           ageGroup: '26–35',
           floodDateType: 'estimated',
+          floodMonths: ['2026-09', '2026-10'],
           floodTimePeriod: 'Afternoon',
         }),
       }),

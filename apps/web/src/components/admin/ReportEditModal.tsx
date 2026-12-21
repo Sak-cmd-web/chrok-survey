@@ -55,6 +55,14 @@ export function ReportEditModal({
     report.floodDateType ?? '',
   );
   const [floodDate, setFloodDate] = useState(report.floodDate ?? '');
+  const [floodMonthsText, setFloodMonthsText] = useState(
+    (report.floodMonths && report.floodMonths.length > 0
+      ? report.floodMonths
+      : report.floodDate
+        ? [report.floodDate.slice(0, 7)]
+        : []
+    ).join(', '),
+  );
   const [floodTimePeriod, setFloodTimePeriod] = useState<FloodTimePeriod | ''>(
     report.floodTimePeriod ?? '',
   );
@@ -100,6 +108,14 @@ export function ReportEditModal({
     const hasFloodCoords = floodLat.trim() !== '' && floodLng.trim() !== '';
     const hasDryCoords = dryLat.trim() !== '' && dryLng.trim() !== '';
 
+    const parsedMonths =
+      floodDateType === 'not_sure'
+        ? []
+        : floodMonthsText
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+
     const payload = {
       verificationStatus,
       ageGroup: ageGroup || null,
@@ -110,6 +126,7 @@ export function ReportEditModal({
         floodDateType === 'exact' || floodDateType === 'estimated'
           ? floodDate || null
           : null,
+      floodMonths: parsedMonths,
       floodTimePeriod: floodTimePeriod || null,
       floodDepth: floodDepth || null,
       floodDuration: floodDuration || null,
@@ -311,6 +328,19 @@ export function ReportEditModal({
                 value={floodDate}
                 onChange={(e) => setFloodDate(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Flood Months (YYYY-MM, comma-separated)
+              </label>
+              <input
+                type="text"
+                value={floodMonthsText}
+                onChange={(e) => setFloodMonthsText(e.target.value)}
+                placeholder="2026-08, 2026-09"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
               />
             </div>
 

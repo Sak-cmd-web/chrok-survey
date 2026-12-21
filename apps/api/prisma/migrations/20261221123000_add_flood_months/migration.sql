@@ -1,0 +1,2 @@
+ALTER TABLE "flood_reports"
+ADD COLUMN IF NOT EXISTS "flood_months" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

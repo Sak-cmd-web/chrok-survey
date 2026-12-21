@@ -80,9 +80,24 @@ function StatusBadge({ status }: { status: VerificationStatus }) {
   );
 }
 
+function formatYearMonth(ym: string): string {
+  const parsed = new Date(`${ym}-01T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) {
+    return ym;
+  }
+  return parsed.toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 function formatFloodWhen(report: FloodReportDto): string {
   if (report.floodDateType === 'not_sure') {
     return 'Not sure';
+  }
+  if (report.floodMonths && report.floodMonths.length > 0) {
+    return report.floodMonths.map(formatYearMonth).join(', ');
   }
   if (!report.floodDate) {
     return '—';

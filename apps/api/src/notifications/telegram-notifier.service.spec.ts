@@ -34,7 +34,7 @@ describe('TelegramNotifierService', () => {
         floodFrequency: 'Every year',
       },
       floodDateType: 'estimated',
-      floodDate: '2026-10-01',
+      floodMonths: ['2026-09', '2026-10'],
       floodTimePeriod: 'Evening',
       floodDepth: 'Knee level',
       floodDuration: '1–3 hours',
@@ -51,7 +51,7 @@ describe('TelegramNotifierService', () => {
     expect(msg).toContain('Near &lt;Market&gt;');
     expect(msg).toContain('Q01 Age Group:</b> 18–25');
     expect(msg).toContain('Road Flood Frequency:</b> Every year');
-    expect(msg).toContain('Q06 Flood Month:</b> 2026-10');
+    expect(msg).toContain('Q06 Flood Month:</b> 2026-09, 2026-10');
     expect(msg).toContain('Q10 Other Flooded Road:');
     expect(msg).toContain('Other Road Flood Frequency:</b> Every rainy season');
   });
