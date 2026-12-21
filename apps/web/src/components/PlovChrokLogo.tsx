@@ -3,37 +3,29 @@ import React from 'react';
 interface PlovChrokLogoProps {
   className?: string;
   size?: number;
-  variant?: 'pill' | 'plain';
+  tone?: 'blue' | 'white';
 }
 
 export function PlovChrokLogo({
   className = '',
-  size = 34,
-  variant = 'plain',
+  size = 44,
+  tone = 'blue',
 }: PlovChrokLogoProps) {
   const width = Math.round(size * 1.95);
+  const src =
+    tone === 'white' ? '/chrok-logo-white.png' : '/chrok-logo.png';
 
-  const img = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/chrok-logo.png"
-      alt="CHROK"
-      width={width}
-      height={size}
-      className="object-contain select-none"
-      style={{ height: `${size}px`, width: 'auto' }}
-    />
+  return (
+    <span className={`inline-flex items-center ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt="CHROK"
+        width={width}
+        height={size}
+        className="object-contain select-none"
+        style={{ height: `${size}px`, width: 'auto' }}
+      />
+    </span>
   );
-
-  if (variant === 'pill') {
-    return (
-      <span
-        className={`inline-flex items-center justify-center rounded-xl bg-white px-3.5 py-2 shadow-md ${className}`}
-      >
-        {img}
-      </span>
-    );
-  }
-
-  return <span className={`inline-flex items-center ${className}`}>{img}</span>;
 }

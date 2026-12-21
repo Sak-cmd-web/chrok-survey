@@ -88,7 +88,7 @@ export function PublicHomeClient() {
         <div className="relative mx-auto max-w-3xl px-4 sm:px-6 pt-5 pb-9 sm:pb-11 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center">
-              <PlovChrokLogo size={32} variant="pill" />
+              <PlovChrokLogo size={52} tone="white" />
             </div>
 
             <div className="flex items-center gap-2.5">
