@@ -5,12 +5,18 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
+  AGE_GROUP_OPTIONS,
+  AREA_FLOOD_FREQUENCY_OPTIONS,
   AdminStatsDto,
+  FLOOD_DEPTH_OPTIONS,
+  FLOOD_DURATION_OPTIONS,
+  FLOOD_TIME_PERIOD_OPTIONS,
   FloodReportDto,
   MAX_ADMIN_NOTES_LENGTH,
   MAX_LOCATION_DESCRIPTION_LENGTH,
   MAX_ROAD_NAME_LENGTH,
   PaginatedReportsResponse,
+  ROAD_FLOOD_FREQUENCY_OPTIONS,
   roadFloodedExperienceToBoolean,
 } from '@plov-chrok/shared';
 import type {
@@ -231,21 +237,83 @@ export class AdminReportsService {
     };
   }
 
+  private orderBreakdown(
+    orderedLabels: readonly string[],
+    rawRows: Array<{ label: string | null; count: bigint | number }>,
+    fallbackLabel?: string,
+  ) {
+    const counts = new Map<string, number>();
+    for (const row of rawRows) {
+      const key = row.label ?? fallbackLabel;
+      if (!key) continue;
+      counts.set(key, (counts.get(key) ?? 0) + Number(row.count));
+    }
+
+    const items = orderedLabels
+      .map((label) => ({
+        label,
+        count: counts.get(label) ?? 0,
+      }))
+      .filter((item) => item.count > 0);
+
+    if (fallbackLabel && (counts.get(fallbackLabel) ?? 0) > 0) {
+      items.push({
+        label: fallbackLabel,
+        count: counts.get(fallbackLabel) ?? 0,
+      });
+    }
+
+    return items;
+  }
+
   async getStats(): Promise<AdminStatsDto> {
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const fourteenDaysAgo = new Date(Date.now() - 13 * 24 * 60 * 60 * 1000);
+    const monthNames = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
     const [
       total,
       pending,
       verified,
       rejected,
+      submittedLast7Days,
       withFloodLocation,
+      withOtherFloodLocation,
       withDryRoadLocation,
       provinceRows,
+      districtRows,
+      ageRows,
+      areaFreqRows,
+      commuteRows,
+      roadFreqRows,
+      depthRows,
+      durationRows,
+      timePeriodRows,
+      monthRows,
+      dailyRows,
     ] = await Promise.all([
       this.prisma.floodReport.count(),
       this.prisma.floodReport.count({ where: { verificationStatus: 'Pending' } }),
       this.prisma.floodReport.count({ where: { verificationStatus: 'Verified' } }),
       this.prisma.floodReport.count({ where: { verificationStatus: 'Rejected' } }),
+      this.prisma.floodReport.count({
+        where: { submittedAt: { gte: sevenDaysAgo } },
+      }),
       this.prisma.floodLocation.count(),
+      this.prisma.otherFloodLocation.count(),
       this.prisma.dryRoadLocation.count(),
       this.prisma.$queryRaw<Array<{ province: string; count: bigint }>>`
         SELECT aa.province, COUNT(fr.id) AS count
@@ -255,19 +323,156 @@ export class AdminReportsService {
         ORDER BY count DESC, aa.province ASC
         LIMIT 10
       `,
+      this.prisma.$queryRaw<
+        Array<{ province: string; district: string; count: bigint }>
+      >`
+        SELECT aa.province, aa.district, COUNT(fr.id) AS count
+        FROM "flood_reports" fr
+        INNER JOIN "administrative_areas" aa ON aa.id = fr.administrative_area_id
+        GROUP BY aa.province, aa.district
+        ORDER BY count DESC, aa.district ASC
+        LIMIT 8
+      `,
+      this.prisma.$queryRaw<Array<{ label: string | null; count: bigint }>>`
+        SELECT "age_group" AS label, COUNT(*) AS count
+        FROM "flood_reports"
+        GROUP BY "age_group"
+      `,
+      this.prisma.$queryRaw<Array<{ label: string | null; count: bigint }>>`
+        SELECT "area_flood_frequency" AS label, COUNT(*) AS count
+        FROM "flood_reports"
+        GROUP BY "area_flood_frequency"
+      `,
+      this.prisma.$queryRaw<Array<{ label: string; count: bigint }>>`
+        SELECT
+          CASE
+            WHEN "road_flooded_before" IS TRUE THEN 'Yes'
+            WHEN "road_flooded_before" IS FALSE THEN 'No'
+            ELSE 'Not sure'
+          END AS label,
+          COUNT(*) AS count
+        FROM "flood_reports"
+        GROUP BY 1
+      `,
+      this.prisma.$queryRaw<Array<{ label: string | null; count: bigint }>>`
+        SELECT "flood_frequency" AS label, COUNT(*) AS count
+        FROM (
+          SELECT "flood_frequency" FROM "flood_locations"
+          UNION ALL
+          SELECT "flood_frequency" FROM "other_flood_locations"
+        ) combined
+        WHERE "flood_frequency" IS NOT NULL
+        GROUP BY "flood_frequency"
+      `,
+      this.prisma.$queryRaw<Array<{ label: string | null; count: bigint }>>`
+        SELECT "flood_depth" AS label, COUNT(*) AS count
+        FROM "flood_reports"
+        WHERE "flood_depth" IS NOT NULL
+        GROUP BY "flood_depth"
+      `,
+      this.prisma.$queryRaw<Array<{ label: string | null; count: bigint }>>`
+        SELECT "flood_duration" AS label, COUNT(*) AS count
+        FROM "flood_reports"
+        WHERE "flood_duration" IS NOT NULL
+        GROUP BY "flood_duration"
+      `,
+      this.prisma.$queryRaw<Array<{ label: string | null; count: bigint }>>`
+        SELECT "flood_time_period" AS label, COUNT(*) AS count
+        FROM "flood_reports"
+        WHERE "flood_time_period" IS NOT NULL
+        GROUP BY "flood_time_period"
+      `,
+      this.prisma.$queryRaw<Array<{ month: number; count: bigint }>>`
+        SELECT EXTRACT(MONTH FROM "flood_date")::int AS month, COUNT(*) AS count
+        FROM "flood_reports"
+        WHERE "flood_date" IS NOT NULL
+        GROUP BY 1
+        ORDER BY 1 ASC
+      `,
+      this.prisma.$queryRaw<Array<{ day: string; count: bigint }>>`
+        SELECT TO_CHAR("submitted_at" AT TIME ZONE 'Asia/Phnom_Penh', 'YYYY-MM-DD') AS day,
+               COUNT(*) AS count
+        FROM "flood_reports"
+        WHERE "submitted_at" >= ${fourteenDaysAgo}
+        GROUP BY 1
+        ORDER BY 1 ASC
+      `,
     ]);
+
+    const monthCountMap = new Map<number, number>(
+      monthRows.map((row) => [Number(row.month), Number(row.count)]),
+    );
+    const byFloodMonth = monthNames.map((label, idx) => ({
+      month: idx + 1,
+      label,
+      count: monthCountMap.get(idx + 1) ?? 0,
+    }));
+
+    const dailyCountMap = new Map<string, number>(
+      dailyRows.map((row) => [row.day, Number(row.count)]),
+    );
+    const submissionsLast14Days: Array<{ date: string; count: number }> = [];
+    const phnomPenhFmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Phnom_Penh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    for (let offset = 13; offset >= 0; offset -= 1) {
+      const d = new Date(Date.now() - offset * 24 * 60 * 60 * 1000);
+      const isoDay = phnomPenhFmt.format(d);
+      submissionsLast14Days.push({
+        date: isoDay,
+        count: dailyCountMap.get(isoDay) ?? 0,
+      });
+    }
 
     return {
       total,
       pending,
       verified,
       rejected,
+      submittedLast7Days,
       withFloodLocation,
+      withOtherFloodLocation,
       withDryRoadLocation,
       byProvince: provinceRows.map((row) => ({
         province: row.province,
         count: Number(row.count),
       })),
+      byDistrict: districtRows.map((row) => ({
+        province: row.province,
+        district: row.district,
+        count: Number(row.count),
+      })),
+      byAgeGroup: this.orderBreakdown(
+        AGE_GROUP_OPTIONS,
+        ageRows,
+        'Not recorded',
+      ),
+      byAreaFloodFrequency: this.orderBreakdown(
+        AREA_FLOOD_FREQUENCY_OPTIONS,
+        areaFreqRows,
+      ),
+      byCommuteExperience: this.orderBreakdown(
+        ['Yes', 'No', 'Not sure'],
+        commuteRows,
+      ),
+      byRoadFloodFrequency: this.orderBreakdown(
+        ROAD_FLOOD_FREQUENCY_OPTIONS,
+        roadFreqRows,
+      ),
+      byFloodDepth: this.orderBreakdown(FLOOD_DEPTH_OPTIONS, depthRows),
+      byFloodDuration: this.orderBreakdown(
+        FLOOD_DURATION_OPTIONS,
+        durationRows,
+      ),
+      byFloodTimePeriod: this.orderBreakdown(
+        FLOOD_TIME_PERIOD_OPTIONS,
+        timePeriodRows,
+      ),
+      byFloodMonth,
+      submissionsLast14Days,
     };
   }
 

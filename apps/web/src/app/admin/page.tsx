@@ -31,6 +31,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { PlovChrokLogo } from '@/components/PlovChrokLogo';
+import { AdminAnalyticsSection } from '@/components/admin/AdminAnalyticsSection';
 import { ReportEditModal } from '@/components/admin/ReportEditModal';
 import {
   AdminReportFilters,
@@ -262,46 +263,127 @@ export default function AdminDashboardPage() {
 
         {/* Stats Cards */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <button
+            type="button"
+            onClick={() => applyFilters({ ...filters, status: '', page: 1 })}
+            className="text-left rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-slate-300 transition-colors"
+          >
             <p className="text-xs font-medium text-slate-500">Total Reports</p>
-            <p className="mt-2 text-3xl font-bold text-slate-900">
+            <p className="mt-2 text-3xl font-bold text-slate-900 tabular-nums">
               {stats?.total ?? 0}
             </p>
-          </div>
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 shadow-sm">
+            <p className="mt-1 text-[11px] text-slate-500">
+              +{stats?.submittedLast7Days ?? 0} in last 7 days
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              applyFilters({
+                ...filters,
+                status: filters.status === 'Pending' ? '' : 'Pending',
+                page: 1,
+              })
+            }
+            className="text-left rounded-2xl border border-amber-200 bg-amber-50/50 p-5 shadow-sm hover:border-amber-300 transition-colors"
+          >
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-amber-800">
                 Awaiting Review
               </p>
               <Clock className="w-4 h-4 text-amber-600" />
             </div>
-            <p className="mt-2 text-3xl font-bold text-amber-900">
+            <p className="mt-2 text-3xl font-bold text-amber-900 tabular-nums">
               {stats?.pending ?? 0}
             </p>
-          </div>
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5 shadow-sm">
+            <p className="mt-1 text-[11px] text-amber-800/80">
+              {stats?.total
+                ? `${Math.round((stats.pending / stats.total) * 100)}% of total`
+                : '0% of total'}
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              applyFilters({
+                ...filters,
+                status: filters.status === 'Verified' ? '' : 'Verified',
+                page: 1,
+              })
+            }
+            className="text-left rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5 shadow-sm hover:border-emerald-300 transition-colors"
+          >
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-emerald-800">
                 Verified Reports
               </p>
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             </div>
-            <p className="mt-2 text-3xl font-bold text-emerald-900">
+            <p className="mt-2 text-3xl font-bold text-emerald-900 tabular-nums">
               {stats?.verified ?? 0}
             </p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="mt-1 text-[11px] text-emerald-800/80">
+              {stats?.total
+                ? `${Math.round((stats.verified / stats.total) * 100)}% verified`
+                : '0% verified'}
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              applyFilters({
+                ...filters,
+                status: filters.status === 'Rejected' ? '' : 'Rejected',
+                page: 1,
+              })
+            }
+            className="text-left rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-slate-300 transition-colors"
+          >
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-slate-600">
                 Rejected Reports
               </p>
               <XCircle className="w-4 h-4 text-slate-500" />
             </div>
-            <p className="mt-2 text-3xl font-bold text-slate-900">
+            <p className="mt-2 text-3xl font-bold text-slate-900 tabular-nums">
               {stats?.rejected ?? 0}
             </p>
-          </div>
+            <p className="mt-1 text-[11px] text-slate-500">
+              {stats?.total
+                ? `${Math.round((stats.rejected / stats.total) * 100)}% rejected`
+                : '0% rejected'}
+            </p>
+          </button>
         </section>
+
+        {/* Detailed Survey Statistics & Charts */}
+        {stats && (
+          <AdminAnalyticsSection
+            stats={stats}
+            onFilterByDepth={(depth) =>
+              applyFilters({
+                ...filters,
+                floodDepth: filters.floodDepth === depth ? '' : depth,
+                page: 1,
+              })
+            }
+            onFilterByFrequency={(freq) =>
+              applyFilters({
+                ...filters,
+                areaFloodFrequency:
+                  filters.areaFloodFrequency === freq ? '' : freq,
+                page: 1,
+              })
+            }
+            onFilterByProvince={(province) =>
+              applyFilters({
+                ...filters,
+                province: filters.province === province ? '' : province,
+                page: 1,
+              })
+            }
+          />
+        )}
 
         {/* Search & Filters */}
         <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">

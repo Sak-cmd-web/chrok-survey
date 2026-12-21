@@ -70,14 +70,31 @@ export interface AdminUserDto {
   createdAt: string;
 }
 
+export interface StatBreakdownItem {
+  label: string;
+  count: number;
+}
+
 export interface AdminStatsDto {
   total: number;
   pending: number;
   verified: number;
   rejected: number;
+  submittedLast7Days: number;
   withFloodLocation: number;
+  withOtherFloodLocation: number;
   withDryRoadLocation: number;
   byProvince: Array<{ province: string; count: number }>;
+  byDistrict: Array<{ province: string; district: string; count: number }>;
+  byAgeGroup: StatBreakdownItem[];
+  byAreaFloodFrequency: StatBreakdownItem[];
+  byCommuteExperience: StatBreakdownItem[];
+  byRoadFloodFrequency: StatBreakdownItem[];
+  byFloodDepth: StatBreakdownItem[];
+  byFloodDuration: StatBreakdownItem[];
+  byFloodTimePeriod: StatBreakdownItem[];
+  byFloodMonth: Array<{ month: number; label: string; count: number }>;
+  submissionsLast14Days: Array<{ date: string; count: number }>;
 }
 
 export interface PaginatedReportsResponse {
