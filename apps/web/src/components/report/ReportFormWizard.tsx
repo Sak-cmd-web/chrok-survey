@@ -876,7 +876,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               number="05"
               category={t.q4.category}
               title={t.q4.title}
-              subtitle={`${t.q4.importantBody} ${t.q4.importantBold}${t.q4.importantAfter}`}
+              subtitle={t.q4.subtitle}
               completed={q4Done}
             />
 
@@ -885,7 +885,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               onChange={setFloodPin}
               focusProvince={selectedProvince}
               pinColor="red"
-              instructionText={t.q4.mapInstruction}
               confirmLabel={t.q4.mapConfirm}
               labels={t.map}
             />
@@ -970,16 +969,16 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               }}
               className={`rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between ${
                 observedFloodChoice === 'provide'
-                  ? 'border-sky-600 bg-sky-50 text-slate-950 ring-2 ring-sky-200 shadow-sm'
+                  ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
               }`}
             >
               <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-sky-600" />
+                <MapPin className="w-4 h-4 text-brand-700" />
                 {t.q4.observedProvideOption}
               </span>
               {observedFloodChoice === 'provide' && (
-                <CheckCircle2 className="w-4 h-4 text-sky-700 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
               )}
             </button>
             <button
@@ -1019,7 +1018,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 onChange={setFloodPin}
                 focusProvince={selectedProvince}
                 pinColor="red"
-                instructionText={t.q4.observedMapInstruction}
                 confirmLabel={t.q4.observedMapConfirm}
                 labels={t.map}
               />
@@ -1388,16 +1386,16 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               }}
               className={`rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between ${
                 otherFloodChoice === 'provide'
-                  ? 'border-sky-600 bg-sky-50 text-slate-950 ring-2 ring-sky-200 shadow-sm'
+                  ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
               }`}
             >
               <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-sky-600" />
+                <MapPin className="w-4 h-4 text-brand-700" />
                 {t.q9.provideOption}
               </span>
               {otherFloodChoice === 'provide' && (
-                <CheckCircle2 className="w-4 h-4 text-sky-700 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
               )}
             </button>
             <button
@@ -1433,7 +1431,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 onChange={setOtherFloodPin}
                 focusProvince={selectedProvince}
                 pinColor="red"
-                instructionText={t.q9.mapInstruction}
                 confirmLabel={t.q9.mapConfirm}
                 labels={t.map}
               />

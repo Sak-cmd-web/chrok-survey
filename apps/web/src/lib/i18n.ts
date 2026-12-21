@@ -255,7 +255,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       category: 'Interactive Flood Map',
       title: 'Which road or street was flooded?',
       subtitle:
-        'Use the interactive map below to drop a pin directly on the flooded road. Your pin is saved to PostGIS.',
+        'Tap directly on the flooded road (not your home) on the map, then press Confirm.',
       importantPrefix: 'Important:',
       importantBody: 'Place the pin on the',
       importantBold: 'flooded road',
@@ -269,7 +269,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       descriptionPlaceholder: 'e.g., In front of the market or bridge',
       observedTitle: 'Which road or street have you once seen flooded?',
       observedSubtitle:
-        'Even if your daily commute road does not flood, let us know if you once saw another road or street flooded.',
+        'Pin a road or street you once saw flooded on the map, or skip.',
       observedProvideOption: 'Pin a road I once saw flooded',
       observedSkipOption: 'No, I have not seen any — Skip',
       observedMapInstruction:
@@ -341,7 +341,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       category: 'Other Flooded Road',
       title: 'Have you seen another road or street that also got flooded?',
       subtitle:
-        'Optional — pinpoint another road you have seen flooded, or skip this question.',
+        'Optional — pin another flooded road on the map, or skip.',
       provideOption: 'Pin another flooded road',
       skipOption: 'Skip — No other road',
       mapInstruction:
@@ -497,7 +497,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       category: 'ផែនទីផ្លូវលិចទឹក',
       title: 'តើផ្លូវ ឬវិថីមួយណាដែលបានលិចទឹក?',
       subtitle:
-        'សូមប្រើផែនទីខាងក្រោមដើម្បីដាក់ម្ជុលនៅលើផ្លូវដែលលិចទឹក។ ទីតាំងម្ជុលនឹងត្រូវបានរក្សាទុកក្នុង PostGIS។',
+        'ចុចលើផ្លូវដែលលិចទឹកនៅលើផែនទី (មិនមែនផ្ទះរបស់អ្នកទេ) រួចចុចបញ្ជាក់។',
       importantPrefix: 'សំខាន់៖',
       importantBody: 'សូមដាក់ម្ជុលនៅលើ',
       importantBold: 'ផ្លូវដែលលិចទឹក',
@@ -511,7 +511,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       descriptionPlaceholder: 'ឧ. នៅមុខផ្សារ ឬក្បែរស្ពាន',
       observedTitle: 'តើផ្លូវ ឬវិថីមួយណាដែលអ្នកធ្លាប់បានឃើញលិចទឹក?',
       observedSubtitle:
-        'ទោះបីជាផ្លូវធ្វើដំណើរប្រចាំថ្ងៃរបស់អ្នកមិនលិចក៏ដោយ សូមប្រាប់យើងប្រសិនបើអ្នកធ្លាប់ឃើញផ្លូវផ្សេងលិចទឹក។',
+        'កំណត់ទីតាំងផ្លូវដែលអ្នកធ្លាប់ឃើញលិចទឹកនៅលើផែនទី ឬរំលង។',
       observedProvideOption: 'កំណត់ផ្លូវដែលខ្ញុំធ្លាប់ឃើញលិចទឹក',
       observedSkipOption: 'ទេ ខ្ញុំមិនធ្លាប់ឃើញទេ — រំលង',
       observedMapInstruction:
@@ -583,7 +583,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       category: 'ផ្លូវលិចទឹកផ្សេងទៀត',
       title: 'តើអ្នកធ្លាប់ឃើញផ្លូវ ឬវិថីផ្សេងទៀតដែលលិចទឹកដែរឬទេ?',
       subtitle:
-        'មិនបង្ខំ — អ្នកអាចកំណត់ទីតាំងផ្លូវលិចទឹកមួយទៀត ឬរំលងសំណួរនេះបាន។',
+        'មិនបង្ខំ — កំណត់ទីតាំងផ្លូវលិចទឹកមួយទៀតនៅលើផែនទី ឬរំលង។',
       provideOption: 'កំណត់ផ្លូវលិចទឹកមួយទៀត',
       skipOption: 'រំលង — មិនមានទេ',
       mapInstruction:

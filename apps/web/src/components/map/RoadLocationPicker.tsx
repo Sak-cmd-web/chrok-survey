@@ -27,7 +27,7 @@ interface RoadLocationPickerProps {
   onChange: (location: SelectedMapLocation | null) => void;
   focusProvince?: string;
   pinColor?: 'red' | 'green';
-  instructionText: string;
+  instructionText?: string;
   confirmLabel?: string;
   labels?: Translations['map'];
 }
@@ -272,9 +272,11 @@ export default function RoadLocationPicker({
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-slate-500 leading-relaxed">
-        {instructionText}
-      </p>
+      {instructionText && (
+        <p className="text-xs text-slate-500 leading-relaxed">
+          {instructionText}
+        </p>
+      )}
 
       {/* Area Search */}
       <div className="flex flex-col sm:flex-row gap-2">
