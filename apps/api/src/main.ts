@@ -56,7 +56,7 @@ async function bootstrap() {
   app.useGlobalFilters(new SafeHttpExceptionFilter());
 
   const port = Number(configService.get<string>('PORT') || 4000);
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
   logger.log(`Plov Chrok API listening on port ${port}`);
 }
 
