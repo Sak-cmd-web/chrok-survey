@@ -101,7 +101,7 @@ export class TelegramNotifierService {
       lines.push('<b>Q04 Observed Flooded Road:</b> Skipped');
     }
 
-    if (payload.roadFloodedExperience === 'Yes') {
+    if (payload.roadFloodedExperience === 'Yes' || payload.floodLocation) {
       const monthText =
         payload.floodDateType === 'not_sure' || !payload.floodDate
           ? 'Not sure'
@@ -110,6 +110,9 @@ export class TelegramNotifierService {
       lines.push(
         `<b>Q06 Time Seen:</b> ${escapeTelegramHtml(payload.floodTimePeriod ?? 'Not sure')}`,
       );
+    }
+
+    if (payload.roadFloodedExperience === 'Yes') {
       lines.push(
         `<b>Q07 Water Depth:</b> ${escapeTelegramHtml(payload.floodDepth ?? 'Not sure')}`,
       );

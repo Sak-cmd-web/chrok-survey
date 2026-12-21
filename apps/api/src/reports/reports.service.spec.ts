@@ -129,7 +129,7 @@ describe('ReportsService', () => {
     expect(txMock.$executeRaw).toHaveBeenCalledTimes(1);
   });
 
-  it('saves observed floodLocation in Pathway 2 when roadFloodedExperience is No', async () => {
+  it('saves observed floodLocation and timing in Pathway 2 when roadFloodedExperience is No', async () => {
     const { service, txMock } = createService();
     const result = await service.createPublicReport({
       administrativeAreaId: validAreaId,
@@ -140,10 +140,20 @@ describe('ReportsService', () => {
         longitude: 104.9282,
         roadName: 'Street 63',
       },
+      floodDateType: 'estimated',
+      floodDate: '2026-10-01',
+      floodTimePeriod: 'Afternoon',
     });
 
     expect(result.verificationStatus).toBe('Pending');
-    expect(txMock.floodReport.create).toHaveBeenCalledTimes(1);
+    expect(txMock.floodReport.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          floodDateType: 'estimated',
+          floodTimePeriod: 'Afternoon',
+        }),
+      }),
+    );
     expect(txMock.$executeRaw).toHaveBeenCalledTimes(1);
   });
 });

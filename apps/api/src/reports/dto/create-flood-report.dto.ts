@@ -113,7 +113,12 @@ export class CreateFloodReportDto {
   @Type(() => FloodLocationDto)
   floodLocation?: FloodLocationDto;
 
-  @ValidateIf((o: CreateFloodReportDto) => o.roadFloodedExperience === 'Yes')
+  @ValidateIf(
+    (o: CreateFloodReportDto) =>
+      o.roadFloodedExperience === 'Yes' ||
+      o.floodLocation !== undefined ||
+      o.floodDateType !== undefined,
+  )
   @IsIn(FLOOD_DATE_TYPE_OPTIONS, {
     message: 'Please select whether the flood date is exact, estimated, or not sure',
   })
@@ -121,7 +126,7 @@ export class CreateFloodReportDto {
 
   @ValidateIf(
     (o: CreateFloodReportDto) =>
-      o.roadFloodedExperience === 'Yes' &&
+      (o.roadFloodedExperience === 'Yes' || o.floodLocation !== undefined) &&
       (o.floodDateType === 'exact' || o.floodDateType === 'estimated'),
   )
   @IsValidPastOrPresentDate({
@@ -129,7 +134,12 @@ export class CreateFloodReportDto {
   })
   floodDate?: string;
 
-  @ValidateIf((o: CreateFloodReportDto) => o.roadFloodedExperience === 'Yes')
+  @ValidateIf(
+    (o: CreateFloodReportDto) =>
+      o.roadFloodedExperience === 'Yes' ||
+      o.floodLocation !== undefined ||
+      o.floodTimePeriod !== undefined,
+  )
   @IsIn(FLOOD_TIME_PERIOD_OPTIONS, {
     message: 'Please select a valid flood start time period',
   })

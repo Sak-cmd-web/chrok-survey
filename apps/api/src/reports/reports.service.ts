@@ -139,8 +139,9 @@ export class ReportsService {
       }
     }
 
+    const hasTimingInfo = hasFloodExperience || Boolean(dto.floodLocation);
     const floodDateParsed =
-      hasFloodExperience &&
+      hasTimingInfo &&
       (dto.floodDateType === 'exact' || dto.floodDateType === 'estimated') &&
       dto.floodDate
         ? new Date(`${dto.floodDate}T00:00:00.000Z`)
@@ -155,10 +156,8 @@ export class ReportsService {
             dto.roadFloodedExperience,
           ),
           floodDate: floodDateParsed,
-          floodDateType: hasFloodExperience ? dto.floodDateType ?? null : null,
-          floodTimePeriod: hasFloodExperience
-            ? dto.floodTimePeriod ?? null
-            : null,
+          floodDateType: hasTimingInfo ? dto.floodDateType ?? null : null,
+          floodTimePeriod: hasTimingInfo ? dto.floodTimePeriod ?? null : null,
           floodDepth: hasFloodExperience ? dto.floodDepth ?? null : null,
           floodDuration: hasFloodExperience ? dto.floodDuration ?? null : null,
           verificationStatus: 'Pending',
@@ -275,15 +274,13 @@ export class ReportsService {
             ),
           }
         : null,
-      floodDateType: hasFloodExperience ? dto.floodDateType ?? null : null,
+      floodDateType: hasTimingInfo ? dto.floodDateType ?? null : null,
       floodDate:
-        hasFloodExperience &&
+        hasTimingInfo &&
         (dto.floodDateType === 'exact' || dto.floodDateType === 'estimated')
           ? dto.floodDate ?? null
           : null,
-      floodTimePeriod: hasFloodExperience
-        ? dto.floodTimePeriod ?? null
-        : null,
+      floodTimePeriod: hasTimingInfo ? dto.floodTimePeriod ?? null : null,
       floodDepth: hasFloodExperience ? dto.floodDepth ?? null : null,
       floodDuration: hasFloodExperience ? dto.floodDuration ?? null : null,
       otherFloodLocation: dto.otherFloodLocation

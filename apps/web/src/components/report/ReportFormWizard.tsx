@@ -305,6 +305,8 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const isPathwayYes = roadFloodedExperience === 'Yes';
   const isPathwayObserved =
     roadFloodedExperience === 'No' || roadFloodedExperience === 'Not sure';
+  const showWhenQuestions =
+    isPathwayYes || (isPathwayObserved && observedFloodChoice === 'provide');
 
   const q4Done = isPathwayYes
     ? Boolean(floodPin?.confirmed)
@@ -330,7 +332,13 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     otherFloodChoice === 'provide' &&
     !otherFloodPin?.confirmed;
 
-  const totalQuestions = isPathwayYes ? 8 : isPathwayObserved ? 4 : 3;
+  const totalQuestions = isPathwayYes
+    ? 8
+    : isPathwayObserved && observedFloodChoice === 'provide'
+      ? 6
+      : isPathwayObserved
+        ? 4
+        : 3;
   const completedQuestions = isPathwayYes
     ? [
         q1Done,
@@ -342,9 +350,11 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         q7Done,
         q8Done,
       ].filter(Boolean).length
-    : isPathwayObserved
-      ? [q1Done, q2Done, q3Done, q4Done].filter(Boolean).length
-      : [q1Done, q2Done, q3Done].filter(Boolean).length;
+    : isPathwayObserved && observedFloodChoice === 'provide'
+      ? [q1Done, q2Done, q3Done, q4Done, q5Done, q6Done].filter(Boolean).length
+      : isPathwayObserved
+        ? [q1Done, q2Done, q3Done, q4Done].filter(Boolean).length
+        : [q1Done, q2Done, q3Done].filter(Boolean).length;
 
   const allQuestionsFilled =
     q3Done && completedQuestions === totalQuestions && !q9IncompletePin;
@@ -377,6 +387,26 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         setValidationError(t.validation.q4Confirm);
         return;
       }
+    }
+
+    if (isPathwayObserved) {
+      if (!observedFloodChoice) {
+        setValidationError(t.validation.q4ObservedChoice);
+        return;
+      }
+      if (observedFloodChoice === 'provide') {
+        if (!floodPin) {
+          setValidationError(t.validation.q4Pin);
+          return;
+        }
+        if (!floodPin.confirmed) {
+          setValidationError(t.validation.q4Confirm);
+          return;
+        }
+      }
+    }
+
+    if (showWhenQuestions) {
       if (!floodDateType) {
         setValidationError(t.validation.q5Type);
         return;
@@ -399,6 +429,9 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         setValidationError(t.validation.q6);
         return;
       }
+    }
+
+    if (isPathwayYes) {
       if (!floodDepth) {
         setValidationError(t.validation.q7);
         return;
@@ -406,23 +439,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       if (!floodDuration) {
         setValidationError(t.validation.q8);
         return;
-      }
-    }
-
-    if (isPathwayObserved) {
-      if (!observedFloodChoice) {
-        setValidationError(t.validation.q4ObservedChoice);
-        return;
-      }
-      if (observedFloodChoice === 'provide') {
-        if (!floodPin) {
-          setValidationError(t.validation.q4Pin);
-          return;
-        }
-        if (!floodPin.confirmed) {
-          setValidationError(t.validation.q4Confirm);
-          return;
-        }
       }
     }
 
@@ -453,7 +469,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             },
           }
         : {}),
-      ...(isPathwayYes
+      ...(showWhenQuestions
         ? {
             floodDateType: floodDateType as FloodDateType,
             floodDate:
@@ -461,6 +477,10 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 ? floodDate
                 : undefined,
             floodTimePeriod: floodTimePeriod as FloodTimePeriod,
+          }
+        : {}),
+      ...(isPathwayYes
+        ? {
             floodDepth: floodDepth as FloodDepth,
             floodDuration: floodDuration as FloodDuration,
           }
@@ -743,10 +763,9 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         )}
       </section>
 
-      {/* PATHWAY 1 (Q03 === Yes): Normal full workflow Q04 -> Q08 */}
+      {/* PATHWAY 1 (Q03 === Yes): Flooded commute road Q04 */}
       {isPathwayYes && (
-        <>
-          <section className="rounded-2xl bg-white border border-sky-200/80 p-5 sm:p-7 shadow-sm space-y-4">
+        <section className="rounded-2xl bg-white border border-sky-200/80 p-5 sm:p-7 shadow-sm space-y-4">
             <QuestionHeader
               number="04"
               category={t.q4.category}
@@ -814,7 +833,141 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               </div>
             </div>
           </section>
+      )}
 
+      {/* PATHWAY 2 (Q03 === No or Not sure): Observed flooded road pathway */}
+      {isPathwayObserved && (
+        <section className="rounded-2xl bg-white border border-amber-200/90 p-5 sm:p-7 shadow-sm space-y-4">
+          <QuestionHeader
+            number="04"
+            category={t.q4.category}
+            title={t.q4.observedTitle}
+            subtitle={t.q4.observedSubtitle}
+            required={true}
+            completed={q4Done}
+            accent="sky"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              aria-pressed={observedFloodChoice === 'provide'}
+              onClick={() => {
+                if (observedFloodChoice === 'provide') {
+                  setObservedFloodChoice(null);
+                  setFloodPin(null);
+                  setFloodRoadName('');
+                  setFloodLocationDescription('');
+                  setFloodMonth(null);
+                  setFloodDateType('');
+                  setFloodDate('');
+                  setFloodTimePeriod('');
+                } else {
+                  setObservedFloodChoice('provide');
+                }
+              }}
+              className={`rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between ${
+                observedFloodChoice === 'provide'
+                  ? 'border-sky-600 bg-sky-50 text-slate-950 ring-2 ring-sky-200 shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-sky-600" />
+                {t.q4.observedProvideOption}
+              </span>
+              {observedFloodChoice === 'provide' && (
+                <CheckCircle2 className="w-4 h-4 text-sky-700 shrink-0" />
+              )}
+            </button>
+            <button
+              type="button"
+              aria-pressed={observedFloodChoice === 'skip'}
+              onClick={() => {
+                if (observedFloodChoice === 'skip') {
+                  setObservedFloodChoice(null);
+                } else {
+                  setObservedFloodChoice('skip');
+                  setFloodPin(null);
+                  setFloodRoadName('');
+                  setFloodLocationDescription('');
+                  setFloodMonth(null);
+                  setFloodDateType('');
+                  setFloodDate('');
+                  setFloodTimePeriod('');
+                }
+              }}
+              className={`rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between ${
+                observedFloodChoice === 'skip'
+                  ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <span>{t.q4.observedSkipOption}</span>
+              {observedFloodChoice === 'skip' && (
+                <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
+              )}
+            </button>
+          </div>
+
+          {observedFloodChoice === 'provide' && (
+            <div className="space-y-4 pt-1">
+              <RoadLocationPicker
+                value={floodPin}
+                onChange={setFloodPin}
+                focusProvince={selectedProvince}
+                pinColor="red"
+                instructionText={t.q4.observedMapInstruction}
+                confirmLabel={t.q4.observedMapConfirm}
+                labels={t.map}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="observed-flood-road-name"
+                    className="block text-xs font-semibold text-slate-700 mb-1.5"
+                  >
+                    {t.q4.roadNameLabel}
+                  </label>
+                  <input
+                    id="observed-flood-road-name"
+                    type="text"
+                    maxLength={MAX_ROAD_NAME_LENGTH}
+                    value={floodRoadName}
+                    onChange={(e) => setFloodRoadName(e.target.value)}
+                    placeholder={t.q4.roadNamePlaceholder}
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="observed-flood-location-desc"
+                    className="block text-xs font-semibold text-slate-700 mb-1.5"
+                  >
+                    {t.q4.descriptionLabel}
+                  </label>
+                  <input
+                    id="observed-flood-location-desc"
+                    type="text"
+                    maxLength={MAX_LOCATION_DESCRIPTION_LENGTH}
+                    value={floodLocationDescription}
+                    onChange={(e) =>
+                      setFloodLocationDescription(e.target.value)
+                    }
+                    placeholder={t.q4.descriptionPlaceholder}
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* WHEN QUESTIONS (Q05 & Q06): shown in Pathway 1 OR in Pathway 2 when user pins a flooded road */}
+      {showWhenQuestions && (
+        <>
           <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
             <QuestionHeader
               number="05"
@@ -970,6 +1123,12 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               })}
             </div>
           </section>
+        </>
+      )}
+
+      {/* PATHWAY 1 (Q03 === Yes): Depth & Duration (Q07 -> Q08) */}
+      {isPathwayYes && (
+        <>
 
           <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
             <QuestionHeader
@@ -1060,128 +1219,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             </div>
           </section>
         </>
-      )}
-
-      {/* PATHWAY 2 (Q03 === No or Not sure): Observed flooded road pathway */}
-      {isPathwayObserved && (
-        <section className="rounded-2xl bg-white border border-amber-200/90 p-5 sm:p-7 shadow-sm space-y-4">
-          <QuestionHeader
-            number="04"
-            category={t.q4.category}
-            title={t.q4.observedTitle}
-            subtitle={t.q4.observedSubtitle}
-            required={true}
-            completed={q4Done}
-            accent="sky"
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              aria-pressed={observedFloodChoice === 'provide'}
-              onClick={() => {
-                if (observedFloodChoice === 'provide') {
-                  setObservedFloodChoice(null);
-                  setFloodPin(null);
-                  setFloodRoadName('');
-                  setFloodLocationDescription('');
-                } else {
-                  setObservedFloodChoice('provide');
-                }
-              }}
-              className={`rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between ${
-                observedFloodChoice === 'provide'
-                  ? 'border-sky-600 bg-sky-50 text-slate-950 ring-2 ring-sky-200 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-sky-600" />
-                {t.q4.observedProvideOption}
-              </span>
-              {observedFloodChoice === 'provide' && (
-                <CheckCircle2 className="w-4 h-4 text-sky-700 shrink-0" />
-              )}
-            </button>
-            <button
-              type="button"
-              aria-pressed={observedFloodChoice === 'skip'}
-              onClick={() => {
-                if (observedFloodChoice === 'skip') {
-                  setObservedFloodChoice(null);
-                } else {
-                  setObservedFloodChoice('skip');
-                  setFloodPin(null);
-                  setFloodRoadName('');
-                  setFloodLocationDescription('');
-                }
-              }}
-              className={`rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between ${
-                observedFloodChoice === 'skip'
-                  ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <span>{t.q4.observedSkipOption}</span>
-              {observedFloodChoice === 'skip' && (
-                <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
-              )}
-            </button>
-          </div>
-
-          {observedFloodChoice === 'provide' && (
-            <div className="space-y-4 pt-1">
-              <RoadLocationPicker
-                value={floodPin}
-                onChange={setFloodPin}
-                focusProvince={selectedProvince}
-                pinColor="red"
-                instructionText={t.q4.observedMapInstruction}
-                confirmLabel={t.q4.observedMapConfirm}
-                labels={t.map}
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="observed-flood-road-name"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
-                  >
-                    {t.q4.roadNameLabel}
-                  </label>
-                  <input
-                    id="observed-flood-road-name"
-                    type="text"
-                    maxLength={MAX_ROAD_NAME_LENGTH}
-                    value={floodRoadName}
-                    onChange={(e) => setFloodRoadName(e.target.value)}
-                    placeholder={t.q4.roadNamePlaceholder}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="observed-flood-location-desc"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
-                  >
-                    {t.q4.descriptionLabel}
-                  </label>
-                  <input
-                    id="observed-flood-location-desc"
-                    type="text"
-                    maxLength={MAX_LOCATION_DESCRIPTION_LENGTH}
-                    value={floodLocationDescription}
-                    onChange={(e) =>
-                      setFloodLocationDescription(e.target.value)
-                    }
-                    placeholder={t.q4.descriptionPlaceholder}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-        </section>
       )}
 
       {/* Question 9 (shown ONLY in Pathway 1 when Q03 === Yes, optional) */}
