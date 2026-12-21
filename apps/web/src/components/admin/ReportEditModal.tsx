@@ -179,6 +179,14 @@ export function ReportEditModal({
               <strong>Submitted at:</strong>{' '}
               {new Date(report.submittedAt).toLocaleString()}
             </div>
+            {report.otherFloodLocation && (
+              <div>
+                <strong>Other Flooded Road (Q09):</strong>{' '}
+                {report.otherFloodLocation.roadName || 'Unnamed road'} (
+                {report.otherFloodLocation.latitude.toFixed(5)},{' '}
+                {report.otherFloodLocation.longitude.toFixed(5)})
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

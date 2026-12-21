@@ -19,7 +19,7 @@ function getStatusColor(status: VerificationStatus): string {
 
 function createPopupElement(
   report: FloodReportDto,
-  kind: 'flood' | 'dry',
+  kind: 'flood' | 'other' | 'dry',
   onSelectReport: (report: FloodReportDto) => void,
 ): HTMLElement {
   const container = document.createElement('div');
@@ -30,7 +30,9 @@ function createPopupElement(
   title.textContent =
     kind === 'flood'
       ? `Flooded Road (${report.verificationStatus})`
-      : `Dry Alternative Road (${report.verificationStatus})`;
+      : kind === 'other'
+        ? `Other Flooded Road - Q09 (${report.verificationStatus})`
+        : `Dry Alternative Road (${report.verificationStatus})`;
   container.appendChild(title);
 
   const area = document.createElement('div');
@@ -41,7 +43,9 @@ function createPopupElement(
   const roadName =
     kind === 'flood'
       ? report.floodLocation?.roadName
-      : report.dryRoadLocation?.roadName;
+      : kind === 'other'
+        ? report.otherFloodLocation?.roadName
+        : report.dryRoadLocation?.roadName;
   if (roadName) {
     const roadEl = document.createElement('div');
     roadEl.className = 'text-slate-800 font-medium';
@@ -131,6 +135,23 @@ export default function AdminReportsMap({
         boundsPoints.push([latitude, longitude]);
       }
 
+      if (report.otherFloodLocation) {
+        const { latitude, longitude } = report.otherFloodLocation;
+        const marker = L.circleMarker([latitude, longitude], {
+          radius: 7,
+          fillColor: '#7c3aed',
+          color: '#ffffff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.9,
+        });
+        marker.bindPopup(() =>
+          createPopupElement(report, 'other', onSelectRef.current),
+        );
+        marker.addTo(group);
+        boundsPoints.push([latitude, longitude]);
+      }
+
       if (showDryRoads && report.dryRoadLocation) {
         const { latitude, longitude } = report.dryRoadLocation;
         const marker = L.circleMarker([latitude, longitude], {
@@ -169,6 +190,10 @@ export default function AdminReportsMap({
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-slate-500 inline-block" />
           Rejected flood pin
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded-full bg-violet-600 inline-block" />
+          Other flooded road (Q09)
         </span>
         {showDryRoads && (
           <span className="inline-flex items-center gap-1.5">

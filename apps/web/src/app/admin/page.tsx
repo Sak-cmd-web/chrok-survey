@@ -8,6 +8,7 @@ import {
   AREA_FLOOD_FREQUENCY_OPTIONS,
   FLOOD_DEPTH_OPTIONS,
   VERIFICATION_STATUS_OPTIONS,
+  booleanToRoadFloodedExperience,
 } from '@plov-chrok/shared';
 import type {
   AdminStatsDto,
@@ -18,6 +19,8 @@ import type {
 } from '@plov-chrok/shared';
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Download,
   Edit3,
@@ -76,6 +79,24 @@ function StatusBadge({ status }: { status: VerificationStatus }) {
   );
 }
 
+function formatFloodWhen(report: FloodReportDto): string {
+  if (report.floodDateType === 'not_sure') {
+    return 'Not sure';
+  }
+  if (!report.floodDate) {
+    return '—';
+  }
+  const parsed = new Date(`${report.floodDate}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) {
+    return report.floodDate;
+  }
+  return parsed.toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [adminUser, setAdminUser] = useState<AdminUserDto | null>(null);
@@ -85,6 +106,7 @@ export default function AdminDashboardPage() {
     useState<PaginatedReportsResponse | null>(null);
   const [mapReports, setMapReports] = useState<FloodReportDto[]>([]);
   const [showDryRoads, setShowDryRoads] = useState(true);
+  const [expandedReportId, setExpandedReportId] = useState<string | null>(null);
   const [editingReport, setEditingReport] = useState<FloodReportDto | null>(
     null,
   );
@@ -497,9 +519,11 @@ export default function AdminDashboardPage() {
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Submitted</th>
-                  <th className="px-4 py-3 font-semibold">Area</th>
-                  <th className="px-4 py-3 font-semibold">Flooded Road</th>
-                  <th className="px-4 py-3 font-semibold">Depth / Duration</th>
+                  <th className="px-4 py-3 font-semibold">Q01 & Q02 Area</th>
+                  <th className="px-4 py-3 font-semibold">Q03 & Q04 Flooded Road</th>
+                  <th className="px-4 py-3 font-semibold">Q05 & Q06 When</th>
+                  <th className="px-4 py-3 font-semibold">Q07 & Q08 Depth / Duration</th>
+                  <th className="px-4 py-3 font-semibold">Q09 / Alt</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold text-right">
                     Actions
@@ -508,97 +532,296 @@ export default function AdminDashboardPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {reportsPage && reportsPage.items.length > 0 ? (
-                  reportsPage.items.map((report) => (
-                    <tr key={report.id} className="hover:bg-slate-50/80">
-                      <td className="px-4 py-3 whitespace-nowrap text-slate-600">
-                        <div>
-                          {new Date(report.submittedAt).toLocaleDateString()}
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                          {new Date(report.submittedAt).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="font-medium text-slate-900">
-                          {report.administrativeArea.commune}
-                        </div>
-                        <div className="text-xs text-slate-500">
-                          {report.administrativeArea.district},{' '}
-                          {report.administrativeArea.province}
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                          Area floods: {report.areaFloodFrequency}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        {report.floodLocation ? (
-                          <div>
-                            <div className="font-medium text-slate-800">
-                              {report.floodLocation.roadName || 'Unnamed road'}
+                  reportsPage.items.map((report) => {
+                    const commuteExp = booleanToRoadFloodedExperience(
+                      report.roadFloodedBefore,
+                    );
+                    const isExpanded = expandedReportId === report.id;
+                    return (
+                      <React.Fragment key={report.id}>
+                        <tr className="hover:bg-slate-50/80 align-top">
+                          <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+                            <div>
+                              {new Date(report.submittedAt).toLocaleDateString()}
                             </div>
-                            <div className="font-mono text-[11px] text-slate-500">
-                              {report.floodLocation.latitude.toFixed(5)},{' '}
-                              {report.floodLocation.longitude.toFixed(5)}
+                            <div className="text-[11px] text-slate-400">
+                              {new Date(report.submittedAt).toLocaleTimeString([], {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
                             </div>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-slate-400">
-                            No flood reported
-                          </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="font-medium text-slate-900">
+                              {report.administrativeArea.commune}
+                            </div>
+                            <div className="text-xs text-slate-500">
+                              {report.administrativeArea.district},{' '}
+                              {report.administrativeArea.province}
+                            </div>
+                            <div className="text-[11px] text-slate-400">
+                              Q02: {report.areaFloodFrequency}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="text-[11px] font-semibold text-slate-600 mb-0.5">
+                              Q03: {commuteExp}
+                            </div>
+                            {report.floodLocation ? (
+                              <div>
+                                <div className="font-medium text-slate-800">
+                                  {report.floodLocation.roadName || 'Unnamed road'}
+                                </div>
+                                {report.floodLocation.locationDescription && (
+                                  <div className="text-xs text-slate-600">
+                                    {report.floodLocation.locationDescription}
+                                  </div>
+                                )}
+                                <div className="font-mono text-[11px] text-slate-500">
+                                  {report.floodLocation.latitude.toFixed(5)},{' '}
+                                  {report.floodLocation.longitude.toFixed(5)}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-slate-400">
+                                No flood pin
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
+                            <div>{formatFloodWhen(report)}</div>
+                            <div className="text-xs text-slate-500">
+                              {report.floodTimePeriod ?? '—'}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            <div>{report.floodDepth ?? '—'}</div>
+                            <div className="text-xs text-slate-500">
+                              {report.floodDuration ?? ''}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-slate-600">
+                            {report.otherFloodLocation ? (
+                              <div>
+                                <div className="font-medium text-violet-700">
+                                  Other: {report.otherFloodLocation.roadName || 'Pinned road'}
+                                </div>
+                                <div className="font-mono text-[11px] text-slate-500">
+                                  {report.otherFloodLocation.latitude.toFixed(4)},{' '}
+                                  {report.otherFloodLocation.longitude.toFixed(4)}
+                                </div>
+                              </div>
+                            ) : report.dryRoadLocation ? (
+                              <div>
+                                <div className="font-medium text-emerald-700">
+                                  Dry: {report.dryRoadLocation.roadName || 'Pinned road'}
+                                </div>
+                                <div className="font-mono text-[11px] text-slate-500">
+                                  {report.dryRoadLocation.latitude.toFixed(4)},{' '}
+                                  {report.dryRoadLocation.longitude.toFixed(4)}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-slate-400">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <StatusBadge status={report.verificationStatus} />
+                          </td>
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedReportId(
+                                    isExpanded ? null : report.id,
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                              >
+                                Answers
+                                {isExpanded ? (
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                ) : (
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                              {report.verificationStatus !== 'Verified' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleQuickStatus(report.id, 'Verified')
+                                  }
+                                  className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                                >
+                                  Verify
+                                </button>
+                              )}
+                              {report.verificationStatus !== 'Rejected' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleQuickStatus(report.id, 'Rejected')
+                                  }
+                                  className="rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"
+                                >
+                                  Reject
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setEditingReport(report)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                                Edit
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                        {isExpanded && (
+                          <tr className="bg-slate-50/70">
+                            <td colSpan={8} className="px-5 py-4">
+                              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                                  <span className="font-bold text-slate-900">
+                                    Full Form Answers (Q01–Q09)
+                                  </span>
+                                  <span className="font-mono text-[11px] text-slate-500">
+                                    ID: {report.id}
+                                  </span>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q01 Residential Area
+                                    </div>
+                                    <div className="text-slate-900 font-semibold mt-0.5">
+                                      {report.administrativeArea.commune},{' '}
+                                      {report.administrativeArea.district},{' '}
+                                      {report.administrativeArea.province}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q02 Area Often Floods
+                                    </div>
+                                    <div className="text-slate-900 font-semibold mt-0.5">
+                                      {report.areaFloodFrequency}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q03 Commute Road Flooded Before
+                                    </div>
+                                    <div className="text-slate-900 font-semibold mt-0.5">
+                                      {commuteExp}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q04 Pinned Flooded Road
+                                    </div>
+                                    <div className="text-slate-900 mt-0.5">
+                                      {report.floodLocation ? (
+                                        <>
+                                          <div className="font-semibold">
+                                            {report.floodLocation.roadName || 'Unnamed road'}
+                                          </div>
+                                          {report.floodLocation.locationDescription && (
+                                            <div className="text-slate-600">
+                                              {report.floodLocation.locationDescription}
+                                            </div>
+                                          )}
+                                          <div className="font-mono text-[11px] text-slate-500">
+                                            {report.floodLocation.latitude.toFixed(6)},{' '}
+                                            {report.floodLocation.longitude.toFixed(6)}
+                                          </div>
+                                        </>
+                                      ) : (
+                                        'Skipped / None'
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q05 Flood Month
+                                    </div>
+                                    <div className="text-slate-900 font-semibold mt-0.5">
+                                      {formatFloodWhen(report)}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q06 Time Seen
+                                    </div>
+                                    <div className="text-slate-900 font-semibold mt-0.5">
+                                      {report.floodTimePeriod ?? '—'}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q07 Water Depth
+                                    </div>
+                                    <div className="text-slate-900 font-semibold mt-0.5">
+                                      {report.floodDepth ?? '—'}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q08 Flood Duration
+                                    </div>
+                                    <div className="text-slate-900 font-semibold mt-0.5">
+                                      {report.floodDuration ?? '—'}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q09 Other Flooded Road
+                                    </div>
+                                    <div className="text-slate-900 mt-0.5">
+                                      {report.otherFloodLocation ? (
+                                        <>
+                                          <div className="font-semibold">
+                                            {report.otherFloodLocation.roadName || 'Unnamed road'}
+                                          </div>
+                                          <div className="font-mono text-[11px] text-slate-500">
+                                            {report.otherFloodLocation.latitude.toFixed(6)},{' '}
+                                            {report.otherFloodLocation.longitude.toFixed(6)}
+                                          </div>
+                                        </>
+                                      ) : report.dryRoadLocation ? (
+                                        <>
+                                          <div className="font-semibold text-emerald-700">
+                                            Dry road: {report.dryRoadLocation.roadName || 'Unnamed road'}
+                                          </div>
+                                          <div className="font-mono text-[11px] text-slate-500">
+                                            {report.dryRoadLocation.latitude.toFixed(6)},{' '}
+                                            {report.dryRoadLocation.longitude.toFixed(6)}
+                                          </div>
+                                        </>
+                                      ) : (
+                                        'Skipped / None'
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                                {report.adminNotes && (
+                                  <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-slate-700">
+                                    <strong>Admin Notes:</strong> {report.adminNotes}
+                                  </div>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
                         )}
-                      </td>
-                      <td className="px-4 py-3 text-slate-700">
-                        <div>{report.floodDepth ?? '—'}</div>
-                        <div className="text-xs text-slate-500">
-                          {report.floodDuration ?? ''}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={report.verificationStatus} />
-                      </td>
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          {report.verificationStatus !== 'Verified' && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void handleQuickStatus(report.id, 'Verified')
-                              }
-                              className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
-                            >
-                              Verify
-                            </button>
-                          )}
-                          {report.verificationStatus !== 'Rejected' && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void handleQuickStatus(report.id, 'Rejected')
-                              }
-                              className="rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"
-                            >
-                              Reject
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setEditingReport(report)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                            Edit
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
+                      </React.Fragment>
+                    );
+                  })
                 ) : (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={8}
                       className="px-4 py-10 text-center text-sm text-slate-500"
                     >
                       No flood reports match the current filters.
