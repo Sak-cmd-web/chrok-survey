@@ -87,20 +87,8 @@ export function PublicHomeClient() {
 
         <div className="relative mx-auto max-w-3xl px-4 sm:px-6 pt-5 pb-9 sm:pb-11 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <PlovChrokLogo size={40} className="shadow-md rounded-xl" />
-              <div>
-                <span
-                  className={`font-bold text-white text-lg tracking-tight block ${
-                    locale === 'km' ? 'leading-snug' : 'leading-none'
-                  }`}
-                >
-                  {locale === 'km' ? 'ផ្លូវជ្រក · Plov Chrok' : 'Plov Chrok'}
-                </span>
-                <span className="text-xs text-sky-200/90">
-                  {t.brandSubtitle}
-                </span>
-              </div>
+            <div className="flex items-center">
+              <PlovChrokLogo size={32} variant="pill" />
             </div>
 
             <div className="flex items-center gap-2.5">
