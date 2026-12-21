@@ -270,21 +270,11 @@ export default function RoadLocationPicker({
     });
   };
 
-  const bannerStyles =
-    pinColor === 'green'
-      ? 'bg-emerald-50/90 border-emerald-200 text-emerald-950'
-      : 'bg-sky-50/90 border-sky-200 text-sky-950';
-
-  const iconAccent = pinColor === 'green' ? 'text-emerald-700' : 'text-sky-700';
-
   return (
     <div className="space-y-3">
-      <div
-        className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm flex items-start gap-2.5 ${bannerStyles}`}
-      >
-        <MapPin className={`w-4 h-4 mt-0.5 shrink-0 ${iconAccent}`} />
-        <p>{instructionText}</p>
-      </div>
+      <p className="text-xs text-slate-500 leading-relaxed">
+        {instructionText}
+      </p>
 
       {/* Area Search */}
       <div className="flex flex-col sm:flex-row gap-2">
@@ -332,32 +322,29 @@ export default function RoadLocationPicker({
       )}
 
       {searchError && (
-        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+        <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
           {searchError}
         </p>
       )}
 
       {boundsWarning && (
-        <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+        <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
           {boundsWarning}
         </p>
       )}
 
       {/* Interactive Map Canvas */}
-      <div className="relative rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner bg-slate-100">
+      <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
         <div ref={mapContainerRef} className="w-full h-72 sm:h-80" />
-        <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[400] rounded-lg bg-slate-900/75 backdrop-blur-sm px-2.5 py-1 text-[11px] font-medium text-white shadow">
-          {labels.hintOverlay}
-        </div>
       </div>
 
       {/* Selected Coordinates & Confirmation Controls */}
-      {value ? (
+      {value && (
         <div
-          className={`rounded-xl border-2 p-3.5 transition-all ${
+          className={`rounded-xl border p-3.5 transition-all ${
             value.confirmed
-              ? 'border-emerald-400 bg-emerald-50/80 shadow-sm'
-              : 'border-amber-400 bg-amber-50/80 shadow-sm'
+              ? 'border-emerald-200 bg-emerald-50/60'
+              : 'border-slate-200 bg-slate-50'
           }`}
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -370,12 +357,12 @@ export default function RoadLocationPicker({
                   </>
                 ) : (
                   <>
-                    <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" />
+                    <MapPin className="w-4 h-4 text-brand-700" />
                     {labels.pendingLabel}
                   </>
                 )}
               </div>
-              <p className="mt-1 font-mono text-xs text-slate-700">
+              <p className="mt-1 font-mono text-xs text-slate-600">
                 {labels.latShort} {value.latitude.toFixed(6)} · {labels.lngShort}{' '}
                 {value.longitude.toFixed(6)}
               </p>
@@ -402,10 +389,6 @@ export default function RoadLocationPicker({
               )}
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 px-3.5 py-2.5 text-xs text-slate-600">
-          {labels.emptyHint}
         </div>
       )}
     </div>

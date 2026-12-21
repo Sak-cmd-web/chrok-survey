@@ -26,7 +26,6 @@ import type {
   RoadFloodFrequency,
 } from '@plov-chrok/shared';
 import {
-  AlertTriangle,
   Calendar,
   CheckCircle2,
   Clock,
@@ -864,41 +863,22 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         </div>
 
         {q3Done && (
-          <div
-            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold flex items-center gap-2 ${
-              isPathwayYes
-                ? 'border-sky-200 bg-sky-50 text-sky-900'
-                : 'border-amber-200 bg-amber-50 text-amber-900'
-            }`}
-          >
-            <Droplets className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              {isPathwayYes ? t.pathwayBadgeYes : t.pathwayBadgeObserved}
-            </span>
-          </div>
+          <p className="text-xs text-slate-500 pt-1">
+            {isPathwayYes ? t.pathwayBadgeYes : t.pathwayBadgeObserved}
+          </p>
         )}
       </section>
 
       {/* PATHWAY 1 (Q04 === Yes): Flooded commute road Q05 */}
       {isPathwayYes && (
-        <section className="rounded-2xl bg-white border border-sky-200/80 p-5 sm:p-7 shadow-sm space-y-4">
+        <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
             <QuestionHeader
               number="05"
               category={t.q4.category}
               title={t.q4.title}
-              subtitle={t.q4.subtitle}
+              subtitle={`${t.q4.importantBody} ${t.q4.importantBold}${t.q4.importantAfter}`}
               completed={q4Done}
-              accent="sky"
             />
-
-            <div className="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" />
-              <span>
-                <strong>{t.q4.importantPrefix}</strong> {t.q4.importantBody}{' '}
-                <strong>{t.q4.importantBold}</strong>
-                {t.q4.importantAfter}
-              </span>
-            </div>
 
             <RoadLocationPicker
               value={floodPin}
@@ -960,7 +940,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
 
       {/* PATHWAY 2 (Q04 === No or Not sure): Observed flooded road pathway */}
       {isPathwayObserved && (
-        <section className="rounded-2xl bg-white border border-amber-200/90 p-5 sm:p-7 shadow-sm space-y-4">
+        <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
           <QuestionHeader
             number="05"
             category={t.q4.category}
@@ -968,7 +948,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             subtitle={t.q4.observedSubtitle}
             required={true}
             completed={q4Done}
-            accent="sky"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1382,7 +1361,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
 
       {/* Question 10 (shown ONLY in Pathway 1 when Q04 === Yes, optional) */}
       {isPathwayYes && (
-        <section className="rounded-2xl bg-white border border-sky-200/80 p-5 sm:p-7 shadow-sm space-y-4">
+        <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
           <QuestionHeader
             number="10"
             category={t.q9.category}
@@ -1391,7 +1370,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             required={false}
             optionalLabel={t.optionalTag}
             completed={q9Done}
-            accent="sky"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
