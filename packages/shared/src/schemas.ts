@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  AGE_GROUP_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   CAMBODIA_BOUNDS,
   FLOOD_DATE_TYPE_OPTIONS,
@@ -10,6 +11,7 @@ import {
   MAX_LOCATION_DESCRIPTION_LENGTH,
   MAX_ROAD_NAME_LENGTH,
   ROAD_FLOODED_EXPERIENCE_OPTIONS,
+  ROAD_FLOOD_FREQUENCY_OPTIONS,
   VERIFICATION_STATUS_OPTIONS,
 } from './constants';
 
@@ -35,6 +37,7 @@ export const cambodiaCoordinateSchema = z.object({
 export const floodLocationInputSchema = cambodiaCoordinateSchema.extend({
   roadName: optionalTrimmedText(MAX_ROAD_NAME_LENGTH),
   locationDescription: optionalTrimmedText(MAX_LOCATION_DESCRIPTION_LENGTH),
+  floodFrequency: z.enum(ROAD_FLOOD_FREQUENCY_OPTIONS).optional(),
 });
 
 export const dryRoadLocationInputSchema = cambodiaCoordinateSchema.extend({
@@ -43,6 +46,7 @@ export const dryRoadLocationInputSchema = cambodiaCoordinateSchema.extend({
 
 export const otherFloodLocationInputSchema = cambodiaCoordinateSchema.extend({
   roadName: optionalTrimmedText(MAX_ROAD_NAME_LENGTH),
+  floodFrequency: z.enum(ROAD_FLOOD_FREQUENCY_OPTIONS).optional(),
 });
 
 export const dateStringSchema = z
@@ -66,6 +70,9 @@ export const dateStringSchema = z
 
 export const publicFloodReportSchema = z
   .object({
+    ageGroup: z.enum(AGE_GROUP_OPTIONS, {
+      errorMap: () => ({ message: 'Please select your age group' }),
+    }),
     administrativeAreaId: z.string().uuid('Please select your Province, District, and Commune'),
     areaFloodFrequency: z.enum(AREA_FLOOD_FREQUENCY_OPTIONS, {
       errorMap: () => ({ message: 'Please tell us how often your area floods' }),
@@ -131,6 +138,20 @@ export const publicFloodReportSchema = z
         });
       }
     }
+    if (data.floodLocation && !data.floodLocation.floodFrequency) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['floodLocation', 'floodFrequency'],
+        message: 'Please select how often this road floods',
+      });
+    }
+    if (data.otherFloodLocation && !data.otherFloodLocation.floodFrequency) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['otherFloodLocation', 'floodFrequency'],
+        message: 'Please select how often the other flooded road floods',
+      });
+    }
   });
 
 export type PublicFloodReportInput = z.infer<typeof publicFloodReportSchema>;
@@ -143,6 +164,7 @@ export const adminLoginSchema = z.object({
 export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
 
 export const adminUpdateReportSchema = z.object({
+  ageGroup: z.enum(AGE_GROUP_OPTIONS).nullable().optional(),
   administrativeAreaId: z.string().uuid().optional(),
   areaFloodFrequency: z.enum(AREA_FLOOD_FREQUENCY_OPTIONS).optional(),
   roadFloodedExperience: z.enum(ROAD_FLOODED_EXPERIENCE_OPTIONS).optional(),

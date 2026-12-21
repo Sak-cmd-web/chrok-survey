@@ -2,17 +2,20 @@
 
 import React, { useState } from 'react';
 import {
+  AGE_GROUP_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   FLOOD_DATE_TYPE_OPTIONS,
   FLOOD_DEPTH_OPTIONS,
   FLOOD_DURATION_OPTIONS,
   FLOOD_TIME_PERIOD_OPTIONS,
   ROAD_FLOODED_EXPERIENCE_OPTIONS,
+  ROAD_FLOOD_FREQUENCY_OPTIONS,
   VERIFICATION_STATUS_OPTIONS,
   adminUpdateReportSchema,
   booleanToRoadFloodedExperience,
 } from '@plov-chrok/shared';
 import type {
+  AgeGroup,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
@@ -20,6 +23,7 @@ import type {
   FloodReportDto,
   FloodTimePeriod,
   RoadFloodedExperience,
+  RoadFloodFrequency,
   VerificationStatus,
 } from '@plov-chrok/shared';
 import { Loader2, X } from 'lucide-react';
@@ -38,6 +42,9 @@ export function ReportEditModal({
 }: ReportEditModalProps) {
   const [verificationStatus, setVerificationStatus] =
     useState<VerificationStatus>(report.verificationStatus);
+  const [ageGroup, setAgeGroup] = useState<AgeGroup | ''>(
+    report.ageGroup ?? '',
+  );
   const [areaFloodFrequency, setAreaFloodFrequency] =
     useState<AreaFloodFrequency>(report.areaFloodFrequency);
   const [roadFloodedExperience, setRoadFloodedExperience] =
@@ -69,6 +76,9 @@ export function ReportEditModal({
   const [floodLocationDescription, setFloodLocationDescription] = useState(
     report.floodLocation?.locationDescription ?? '',
   );
+  const [floodRoadFrequency, setFloodRoadFrequency] = useState<
+    RoadFloodFrequency | ''
+  >(report.floodLocation?.floodFrequency ?? '');
   const [dryLat, setDryLat] = useState(
     report.dryRoadLocation ? String(report.dryRoadLocation.latitude) : '',
   );
@@ -92,6 +102,7 @@ export function ReportEditModal({
 
     const payload = {
       verificationStatus,
+      ageGroup: ageGroup || null,
       areaFloodFrequency,
       roadFloodedExperience,
       floodDateType: floodDateType || null,
@@ -109,6 +120,7 @@ export function ReportEditModal({
             longitude: Number(floodLng),
             roadName: floodRoadName.trim() || undefined,
             locationDescription: floodLocationDescription.trim() || undefined,
+            floodFrequency: floodRoadFrequency || undefined,
           }
         : null,
       dryRoadLocation: hasDryCoords
@@ -181,15 +193,36 @@ export function ReportEditModal({
             </div>
             {report.otherFloodLocation && (
               <div>
-                <strong>Other Flooded Road (Q09):</strong>{' '}
+                <strong>Other Flooded Road (Q10):</strong>{' '}
                 {report.otherFloodLocation.roadName || 'Unnamed road'} (
                 {report.otherFloodLocation.latitude.toFixed(5)},{' '}
                 {report.otherFloodLocation.longitude.toFixed(5)})
+                {report.otherFloodLocation.floodFrequency
+                  ? ` — ${report.otherFloodLocation.floodFrequency}`
+                  : ''}
               </div>
             )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Age Group
+              </label>
+              <select
+                value={ageGroup}
+                onChange={(e) => setAgeGroup(e.target.value as AgeGroup | '')}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option value="">(None)</option>
+                {AGE_GROUP_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
                 Verification Status
@@ -392,6 +425,27 @@ export function ReportEditModal({
                   onChange={(e) => setFloodLocationDescription(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
                 />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs text-slate-600 mb-1">
+                  Road Flood Frequency
+                </label>
+                <select
+                  value={floodRoadFrequency}
+                  onChange={(e) =>
+                    setFloodRoadFrequency(
+                      e.target.value as RoadFloodFrequency | '',
+                    )
+                  }
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                >
+                  <option value="">(None)</option>
+                  {ROAD_FLOOD_FREQUENCY_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           </div>

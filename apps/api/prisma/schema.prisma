@@ -22,6 +22,7 @@ model AdministrativeArea {
 
 model FloodReport {
   id                    String              @id @default(uuid()) @db.Uuid
+  ageGroup              String?             @map("age_group") @db.VarChar(32)
   administrativeAreaId  String              @map("administrative_area_id") @db.Uuid
   areaFloodFrequency    String              @map("area_flood_frequency") @db.VarChar(32)
   roadFloodedBefore     Boolean?            @map("road_flooded_before")
@@ -60,6 +61,7 @@ model FloodLocation {
   longitude           Float                                 @db.DoublePrecision
   roadName            String?                               @map("road_name") @db.VarChar(160)
   locationDescription String?                               @map("location_description") @db.VarChar(500)
+  floodFrequency      String?                               @map("flood_frequency") @db.VarChar(32)
   location            Unsupported("geography(Point, 4326)")
 
   floodReport FloodReport @relation(fields: [floodReportId], references: [id], onDelete: Cascade)
@@ -81,12 +83,13 @@ model DryRoadLocation {
 }
 
 model OtherFloodLocation {
-  id            String                                @id @default(uuid()) @db.Uuid
-  floodReportId String                                @unique @map("flood_report_id") @db.Uuid
-  latitude      Float                                 @db.DoublePrecision
-  longitude     Float                                 @db.DoublePrecision
-  roadName      String?                               @map("road_name") @db.VarChar(160)
-  location      Unsupported("geography(Point, 4326)")
+  id             String                                @id @default(uuid()) @db.Uuid
+  floodReportId  String                                @unique @map("flood_report_id") @db.Uuid
+  latitude       Float                                 @db.DoublePrecision
+  longitude      Float                                 @db.DoublePrecision
+  roadName       String?                               @map("road_name") @db.VarChar(160)
+  floodFrequency String?                               @map("flood_frequency") @db.VarChar(32)
+  location       Unsupported("geography(Point, 4326)")
 
   floodReport FloodReport @relation(fields: [floodReportId], references: [id], onDelete: Cascade)
 

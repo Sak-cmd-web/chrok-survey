@@ -28,6 +28,7 @@ describe('API Security & Integration (mocked DB)', () => {
 
     const sampleReport = {
       id: reportId,
+      ageGroup: '18–25',
       administrativeAreaId: validAreaId,
       administrativeArea: {
         id: validAreaId,
@@ -53,6 +54,7 @@ describe('API Security & Integration (mocked DB)', () => {
         longitude: 104.9282,
         roadName: 'Norodom Blvd',
         locationDescription: null,
+        floodFrequency: 'Every year',
       },
       otherFloodLocation: null,
       dryRoadLocation: null,
@@ -149,10 +151,11 @@ describe('API Security & Integration (mocked DB)', () => {
     await request(app.getHttpServer())
       .post('/api/reports')
       .send({
+        ageGroup: '26–35',
         administrativeAreaId: validAreaId,
         areaFloodFrequency: 'Often',
         roadFloodedExperience: 'Yes',
-        floodLocation: { latitude: 48.85, longitude: 2.35 },
+        floodLocation: { latitude: 48.85, longitude: 2.35, floodFrequency: 'Every year' },
         floodDateType: 'not_sure',
         floodTimePeriod: 'Morning',
         floodDepth: 'Knee level',
@@ -163,6 +166,7 @@ describe('API Security & Integration (mocked DB)', () => {
     await request(app.getHttpServer())
       .post('/api/reports')
       .send({
+        ageGroup: '26–35',
         administrativeAreaId: validAreaId,
         areaFloodFrequency: 'Rarely',
         roadFloodedExperience: 'No',
@@ -175,6 +179,7 @@ describe('API Security & Integration (mocked DB)', () => {
     const res = await request(app.getHttpServer())
       .post('/api/reports')
       .send({
+        ageGroup: '18–25',
         administrativeAreaId: validAreaId,
         areaFloodFrequency: 'Often',
         roadFloodedExperience: 'Yes',
@@ -182,6 +187,7 @@ describe('API Security & Integration (mocked DB)', () => {
           latitude: 11.5564,
           longitude: 104.9282,
           roadName: 'Norodom Blvd',
+          floodFrequency: 'Every year',
         },
         floodDateType: 'exact',
         floodDate: '2026-10-12',

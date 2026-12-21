@@ -12,6 +12,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import {
+  AGE_GROUP_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   CAMBODIA_BOUNDS,
   FLOOD_DATE_TYPE_OPTIONS,
@@ -21,14 +22,17 @@ import {
   MAX_LOCATION_DESCRIPTION_LENGTH,
   MAX_ROAD_NAME_LENGTH,
   ROAD_FLOODED_EXPERIENCE_OPTIONS,
+  ROAD_FLOOD_FREQUENCY_OPTIONS,
 } from '@plov-chrok/shared';
 import type {
+  AgeGroup,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
   FloodDuration,
   FloodTimePeriod,
   RoadFloodedExperience,
+  RoadFloodFrequency,
 } from '@plov-chrok/shared';
 import { IsValidPastOrPresentDate } from '../../common/validators/is-not-future-date.validator';
 
@@ -62,6 +66,19 @@ export class FloodLocationDto {
   @IsString()
   @MaxLength(MAX_LOCATION_DESCRIPTION_LENGTH)
   locationDescription?: string;
+
+  @IsOptional()
+  @IsIn(ROAD_FLOOD_FREQUENCY_OPTIONS, {
+    message: 'Please select how often this road floods',
+  })
+  floodFrequency?: RoadFloodFrequency;
+}
+
+export class CreateFloodLocationDto extends FloodLocationDto {
+  @IsIn(ROAD_FLOOD_FREQUENCY_OPTIONS, {
+    message: 'Please select how often this road floods',
+  })
+  declare floodFrequency: RoadFloodFrequency;
 }
 
 export class DryRoadLocationDto {
@@ -91,7 +108,19 @@ export class DryRoadLocationDto {
   roadName?: string;
 }
 
+export class OtherFloodLocationDto extends DryRoadLocationDto {
+  @IsIn(ROAD_FLOOD_FREQUENCY_OPTIONS, {
+    message: 'Please select how often the other flooded road floods',
+  })
+  floodFrequency!: RoadFloodFrequency;
+}
+
 export class CreateFloodReportDto {
+  @IsIn(AGE_GROUP_OPTIONS, {
+    message: 'Please select a valid age group',
+  })
+  ageGroup!: AgeGroup;
+
   @IsUUID('4', { message: 'Please select a valid Cambodian administrative area' })
   administrativeAreaId!: string;
 
@@ -110,8 +139,8 @@ export class CreateFloodReportDto {
       o.roadFloodedExperience === 'Yes' || o.floodLocation !== undefined,
   )
   @ValidateNested()
-  @Type(() => FloodLocationDto)
-  floodLocation?: FloodLocationDto;
+  @Type(() => CreateFloodLocationDto)
+  floodLocation?: CreateFloodLocationDto;
 
   @ValidateIf(
     (o: CreateFloodReportDto) =>
@@ -159,8 +188,8 @@ export class CreateFloodReportDto {
 
   @IsOptional()
   @ValidateNested()
-  @Type(() => DryRoadLocationDto)
-  otherFloodLocation?: DryRoadLocationDto;
+  @Type(() => OtherFloodLocationDto)
+  otherFloodLocation?: OtherFloodLocationDto;
 
   @IsOptional()
   @ValidateNested()

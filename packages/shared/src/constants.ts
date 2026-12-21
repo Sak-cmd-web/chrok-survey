@@ -8,6 +8,17 @@ export const CAMBODIA_BOUNDS = {
   defaultZoom: 7,
 } as const;
 
+export const AGE_GROUP_OPTIONS = [
+  'Under 18',
+  '18–25',
+  '26–35',
+  '36–50',
+  '51+',
+  'Prefer not to say',
+] as const;
+
+export type AgeGroup = (typeof AGE_GROUP_OPTIONS)[number];
+
 export const AREA_FLOOD_FREQUENCY_OPTIONS = [
   'Often',
   'Sometimes',
@@ -17,6 +28,17 @@ export const AREA_FLOOD_FREQUENCY_OPTIONS = [
 ] as const;
 
 export type AreaFloodFrequency = (typeof AREA_FLOOD_FREQUENCY_OPTIONS)[number];
+
+export const ROAD_FLOOD_FREQUENCY_OPTIONS = [
+  'Several times a year',
+  'Every rainy season',
+  'Every year',
+  'Every few years',
+  'Only once',
+  'Not sure',
+] as const;
+
+export type RoadFloodFrequency = (typeof ROAD_FLOOD_FREQUENCY_OPTIONS)[number];
 
 export const ROAD_FLOODED_EXPERIENCE_OPTIONS = [
   'Yes',

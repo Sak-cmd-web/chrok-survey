@@ -72,6 +72,7 @@ describe('ReportsService', () => {
   }
 
   const baseDto: CreateFloodReportDto = {
+    ageGroup: '18–25',
     administrativeAreaId: validAreaId,
     areaFloodFrequency: 'Often',
     roadFloodedExperience: 'Yes',
@@ -80,6 +81,7 @@ describe('ReportsService', () => {
       longitude: 104.9282,
       roadName: '<b>Street 271</b>',
       locationDescription: 'Near market',
+      floodFrequency: 'Every year',
     },
     floodDateType: 'exact',
     floodDate: '2026-10-12',
@@ -132,6 +134,7 @@ describe('ReportsService', () => {
   it('saves observed floodLocation and timing in Pathway 2 when roadFloodedExperience is No', async () => {
     const { service, txMock } = createService();
     const result = await service.createPublicReport({
+      ageGroup: '26–35',
       administrativeAreaId: validAreaId,
       areaFloodFrequency: 'Sometimes',
       roadFloodedExperience: 'No',
@@ -139,6 +142,7 @@ describe('ReportsService', () => {
         latitude: 11.5564,
         longitude: 104.9282,
         roadName: 'Street 63',
+        floodFrequency: 'Every few years',
       },
       floodDateType: 'estimated',
       floodDate: '2026-10-01',
@@ -149,6 +153,7 @@ describe('ReportsService', () => {
     expect(txMock.floodReport.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
+          ageGroup: '26–35',
           floodDateType: 'estimated',
           floodTimePeriod: 'Afternoon',
         }),

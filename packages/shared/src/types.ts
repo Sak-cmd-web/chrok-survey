@@ -1,10 +1,12 @@
 import type {
   AdminRole,
+  AgeGroup,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
   FloodDuration,
   FloodTimePeriod,
+  RoadFloodFrequency,
   VerificationStatus,
 } from './constants';
 
@@ -21,6 +23,7 @@ export interface FloodLocationDto {
   longitude: number;
   roadName: string | null;
   locationDescription: string | null;
+  floodFrequency: RoadFloodFrequency | null;
 }
 
 export interface DryRoadLocationDto {
@@ -35,10 +38,12 @@ export interface OtherFloodLocationDto {
   latitude: number;
   longitude: number;
   roadName: string | null;
+  floodFrequency: RoadFloodFrequency | null;
 }
 
 export interface FloodReportDto {
   id: string;
+  ageGroup: AgeGroup | null;
   administrativeAreaId: string;
   administrativeArea: AdministrativeAreaDto;
   areaFloodFrequency: AreaFloodFrequency;

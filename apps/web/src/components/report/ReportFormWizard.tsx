@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
+  AGE_GROUP_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   FLOOD_DEPTH_OPTIONS,
   FLOOD_DURATION_OPTIONS,
@@ -10,9 +11,11 @@ import {
   MAX_LOCATION_DESCRIPTION_LENGTH,
   MAX_ROAD_NAME_LENGTH,
   ROAD_FLOODED_EXPERIENCE_OPTIONS,
+  ROAD_FLOOD_FREQUENCY_OPTIONS,
   publicFloodReportSchema,
 } from '@plov-chrok/shared';
 import type {
+  AgeGroup,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
@@ -20,6 +23,7 @@ import type {
   FloodTimePeriod,
   PublicFloodReportInput,
   RoadFloodedExperience,
+  RoadFloodFrequency,
 } from '@plov-chrok/shared';
 import {
   AlertTriangle,
@@ -35,6 +39,7 @@ import {
   Sun,
   Sunrise,
   Sunset,
+  Users,
 } from 'lucide-react';
 import {
   ApiRequestError,
@@ -82,6 +87,47 @@ function TimePeriodIcon({ period }: { period: FloodTimePeriod }) {
   if (period === 'Evening') return <Sunset className="w-4 h-4 text-rose-500" />;
   if (period === 'Night') return <Moon className="w-4 h-4 text-indigo-500" />;
   return <HelpCircle className="w-4 h-4 text-slate-400" />;
+}
+
+function RoadFloodFrequencyPicker({
+  label,
+  value,
+  onChange,
+  optionLabels,
+}: {
+  label: string;
+  value: RoadFloodFrequency | '';
+  onChange: (next: RoadFloodFrequency | '') => void;
+  optionLabels: Record<RoadFloodFrequency, string>;
+}) {
+  return (
+    <div className="space-y-2 pt-1">
+      <div className="text-xs font-semibold text-slate-700">{label}</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        {ROAD_FLOOD_FREQUENCY_OPTIONS.map((option) => {
+          const selected = value === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(selected ? '' : option)}
+              className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-medium transition-all flex items-center justify-between ${
+                selected
+                  ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <span className="truncate">{optionLabels[option]}</span>
+              {selected && (
+                <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function QuestionHeader({
@@ -165,12 +211,15 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const [selectedDistrict, setSelectedDistrict] = useState('');
   const [administrativeAreaId, setAdministrativeAreaId] = useState('');
 
-  // Question 2
+  // Question 1: Age Demographic
+  const [ageGroup, setAgeGroup] = useState<AgeGroup | ''>('');
+
+  // Question 3: Area Flood Frequency
   const [areaFloodFrequency, setAreaFloodFrequency] = useState<
     AreaFloodFrequency | ''
   >('');
 
-  // Question 3 – Question 8
+  // Question 4 – Question 9
   const [roadFloodedExperience, setRoadFloodedExperience] = useState<
     RoadFloodedExperience | ''
   >('');
@@ -178,6 +227,9 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     'provide' | 'skip' | null
   >(null);
   const [floodPin, setFloodPin] = useState<SelectedMapLocation | null>(null);
+  const [floodRoadFrequency, setFloodRoadFrequency] = useState<
+    RoadFloodFrequency | ''
+  >('');
   const [floodRoadName, setFloodRoadName] = useState('');
   const [floodLocationDescription, setFloodLocationDescription] = useState('');
   const now = new Date();
@@ -196,12 +248,15 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const [floodDepth, setFloodDepth] = useState<FloodDepth | ''>('');
   const [floodDuration, setFloodDuration] = useState<FloodDuration | ''>('');
 
-  // Question 9 (Pathway 1 optional another flooded road)
+  // Question 10 (Pathway 1 optional another flooded road)
   const [otherFloodChoice, setOtherFloodChoice] = useState<
     'provide' | 'skip' | null
   >(null);
   const [otherFloodPin, setOtherFloodPin] =
     useState<SelectedMapLocation | null>(null);
+  const [otherFloodFrequency, setOtherFloodFrequency] = useState<
+    RoadFloodFrequency | ''
+  >('');
   const [otherFloodRoadName, setOtherFloodRoadName] = useState('');
 
   // Honeypot anti-bot field (hidden from real users)
@@ -270,6 +325,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   };
 
   const handleResetForm = () => {
+    setAgeGroup('');
     setSelectedProvince('');
     setSelectedDistrict('');
     setAdministrativeAreaId('');
@@ -279,6 +335,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     setRoadFloodedExperience('');
     setObservedFloodChoice(null);
     setFloodPin(null);
+    setFloodRoadFrequency('');
     setFloodRoadName('');
     setFloodLocationDescription('');
     setFloodYear(currentYear);
@@ -290,12 +347,14 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     setFloodDuration('');
     setOtherFloodChoice(null);
     setOtherFloodPin(null);
+    setOtherFloodFrequency('');
     setOtherFloodRoadName('');
     setWebsite('');
     setValidationError(null);
     setSubmittedReport(null);
   };
 
+  const qAgeDone = Boolean(ageGroup);
   const q1Done = Boolean(
     selectedProvince && selectedDistrict && administrativeAreaId,
   );
@@ -309,10 +368,11 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     isPathwayYes || (isPathwayObserved && observedFloodChoice === 'provide');
 
   const q4Done = isPathwayYes
-    ? Boolean(floodPin?.confirmed)
+    ? Boolean(floodPin?.confirmed && floodRoadFrequency)
     : isPathwayObserved
       ? observedFloodChoice === 'skip' ||
-        (observedFloodChoice === 'provide' && Boolean(floodPin?.confirmed))
+        (observedFloodChoice === 'provide' &&
+          Boolean(floodPin?.confirmed && floodRoadFrequency))
       : false;
 
   const q5Done = Boolean(
@@ -325,22 +385,24 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const q8Done = Boolean(floodDuration);
   const q9Done = Boolean(
     otherFloodChoice === 'skip' ||
-      (otherFloodChoice === 'provide' && Boolean(otherFloodPin?.confirmed)),
+      (otherFloodChoice === 'provide' &&
+        Boolean(otherFloodPin?.confirmed && otherFloodFrequency)),
   );
   const q9IncompletePin =
     isPathwayYes &&
     otherFloodChoice === 'provide' &&
-    !otherFloodPin?.confirmed;
+    !(otherFloodPin?.confirmed && otherFloodFrequency);
 
   const totalQuestions = isPathwayYes
-    ? 8
+    ? 9
     : isPathwayObserved && observedFloodChoice === 'provide'
-      ? 6
+      ? 7
       : isPathwayObserved
-        ? 4
-        : 3;
+        ? 5
+        : 4;
   const completedQuestions = isPathwayYes
     ? [
+        qAgeDone,
         q1Done,
         q2Done,
         q3Done,
@@ -351,10 +413,18 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         q8Done,
       ].filter(Boolean).length
     : isPathwayObserved && observedFloodChoice === 'provide'
-      ? [q1Done, q2Done, q3Done, q4Done, q5Done, q6Done].filter(Boolean).length
+      ? [
+          qAgeDone,
+          q1Done,
+          q2Done,
+          q3Done,
+          q4Done,
+          q5Done,
+          q6Done,
+        ].filter(Boolean).length
       : isPathwayObserved
-        ? [q1Done, q2Done, q3Done, q4Done].filter(Boolean).length
-        : [q1Done, q2Done, q3Done].filter(Boolean).length;
+        ? [qAgeDone, q1Done, q2Done, q3Done, q4Done].filter(Boolean).length
+        : [qAgeDone, q1Done, q2Done, q3Done].filter(Boolean).length;
 
   const allQuestionsFilled =
     q3Done && completedQuestions === totalQuestions && !q9IncompletePin;
@@ -362,6 +432,11 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError(null);
+
+    if (!qAgeDone) {
+      setValidationError(t.validation.qAge);
+      return;
+    }
 
     if (!q1Done) {
       setValidationError(t.validation.q1);
@@ -387,6 +462,10 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         setValidationError(t.validation.q4Confirm);
         return;
       }
+      if (!floodRoadFrequency) {
+        setValidationError(t.validation.q4RoadFrequency);
+        return;
+      }
     }
 
     if (isPathwayObserved) {
@@ -401,6 +480,10 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         }
         if (!floodPin.confirmed) {
           setValidationError(t.validation.q4Confirm);
+          return;
+        }
+        if (!floodRoadFrequency) {
+          setValidationError(t.validation.q4RoadFrequency);
           return;
         }
       }
@@ -442,13 +525,15 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       }
     }
 
-    if (
-      isPathwayYes &&
-      otherFloodChoice === 'provide' &&
-      (!otherFloodPin || !otherFloodPin.confirmed)
-    ) {
-      setValidationError(t.validation.q9Confirm);
-      return;
+    if (isPathwayYes && otherFloodChoice === 'provide') {
+      if (!otherFloodPin || !otherFloodPin.confirmed) {
+        setValidationError(t.validation.q9Confirm);
+        return;
+      }
+      if (!otherFloodFrequency) {
+        setValidationError(t.validation.q9RoadFrequency);
+        return;
+      }
     }
 
     const includeFloodPin =
@@ -456,6 +541,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       (isPathwayObserved && observedFloodChoice === 'provide' && floodPin);
 
     const payload: PublicFloodReportInput = {
+      ageGroup: ageGroup as AgeGroup,
       administrativeAreaId,
       areaFloodFrequency: areaFloodFrequency as AreaFloodFrequency,
       roadFloodedExperience: roadFloodedExperience as RoadFloodedExperience,
@@ -466,6 +552,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               longitude: floodPin.longitude,
               roadName: floodRoadName.trim() || undefined,
               locationDescription: floodLocationDescription.trim() || undefined,
+              floodFrequency: floodRoadFrequency as RoadFloodFrequency,
             },
           }
         : {}),
@@ -491,6 +578,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               latitude: otherFloodPin.latitude,
               longitude: otherFloodPin.longitude,
               roadName: otherFloodRoadName.trim() || undefined,
+              floodFrequency: otherFloodFrequency as RoadFloodFrequency,
             },
           }
         : {}),
@@ -582,10 +670,48 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         </div>
       )}
 
-      {/* Question 1 (always visible) */}
+      {/* Question 1: Age Demographic (always visible first question) */}
       <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
         <QuestionHeader
           number="01"
+          category={t.qAge.category}
+          title={t.qAge.title}
+          subtitle={t.qAge.subtitle}
+          completed={qAgeDone}
+        />
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {AGE_GROUP_OPTIONS.map((option) => {
+            const selected = ageGroup === option;
+            return (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setAgeGroup(selected ? '' : option)}
+                className={`text-left rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between ${
+                  selected
+                    ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <Users className="w-4 h-4 text-slate-400 shrink-0" />
+                  {t.qAge.options[option]}
+                </span>
+                {selected && (
+                  <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Question 2: Residential Area (always visible) */}
+      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
+        <QuestionHeader
+          number="02"
           category={t.q1.category}
           title={t.q1.title}
           subtitle={t.q1.subtitle}
@@ -668,10 +794,10 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         </div>
       </section>
 
-      {/* Question 2 (always visible) */}
+      {/* Question 3 (always visible) */}
       <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
         <QuestionHeader
-          number="02"
+          number="03"
           category={t.q2.category}
           title={t.q2.title}
           completed={q2Done}
@@ -707,10 +833,10 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         </div>
       </section>
 
-      {/* Question 3 (always-visible 3-way pathway toggle) */}
+      {/* Question 4 (always-visible 3-way pathway toggle) */}
       <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
         <QuestionHeader
-          number="03"
+          number="04"
           category={t.q3.category}
           title={t.q3.title}
           completed={q3Done}
@@ -763,11 +889,11 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         )}
       </section>
 
-      {/* PATHWAY 1 (Q03 === Yes): Flooded commute road Q04 */}
+      {/* PATHWAY 1 (Q04 === Yes): Flooded commute road Q05 */}
       {isPathwayYes && (
         <section className="rounded-2xl bg-white border border-sky-200/80 p-5 sm:p-7 shadow-sm space-y-4">
             <QuestionHeader
-              number="04"
+              number="05"
               category={t.q4.category}
               title={t.q4.title}
               subtitle={t.q4.subtitle}
@@ -832,14 +958,21 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 />
               </div>
             </div>
+
+            <RoadFloodFrequencyPicker
+              label={t.roadFloodFrequency.label}
+              value={floodRoadFrequency}
+              onChange={setFloodRoadFrequency}
+              optionLabels={t.roadFloodFrequency.options}
+            />
           </section>
       )}
 
-      {/* PATHWAY 2 (Q03 === No or Not sure): Observed flooded road pathway */}
+      {/* PATHWAY 2 (Q04 === No or Not sure): Observed flooded road pathway */}
       {isPathwayObserved && (
         <section className="rounded-2xl bg-white border border-amber-200/90 p-5 sm:p-7 shadow-sm space-y-4">
           <QuestionHeader
-            number="04"
+            number="05"
             category={t.q4.category}
             title={t.q4.observedTitle}
             subtitle={t.q4.observedSubtitle}
@@ -856,6 +989,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 if (observedFloodChoice === 'provide') {
                   setObservedFloodChoice(null);
                   setFloodPin(null);
+                  setFloodRoadFrequency('');
                   setFloodRoadName('');
                   setFloodLocationDescription('');
                   setFloodMonth(null);
@@ -889,6 +1023,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 } else {
                   setObservedFloodChoice('skip');
                   setFloodPin(null);
+                  setFloodRoadFrequency('');
                   setFloodRoadName('');
                   setFloodLocationDescription('');
                   setFloodMonth(null);
@@ -960,17 +1095,24 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                   />
                 </div>
               </div>
+
+              <RoadFloodFrequencyPicker
+                label={t.roadFloodFrequency.label}
+                value={floodRoadFrequency}
+                onChange={setFloodRoadFrequency}
+                optionLabels={t.roadFloodFrequency.options}
+              />
             </div>
           )}
         </section>
       )}
 
-      {/* WHEN QUESTIONS (Q05 & Q06): shown in Pathway 1 OR in Pathway 2 when user pins a flooded road */}
+      {/* WHEN QUESTIONS (Q06 & Q07): shown in Pathway 1 OR in Pathway 2 when user pins a flooded road */}
       {showWhenQuestions && (
         <>
           <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
             <QuestionHeader
-              number="05"
+              number="06"
               category={t.q5.category}
               title={t.q5.title}
               subtitle={t.q5.subtitle}
@@ -1089,7 +1231,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
 
           <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
             <QuestionHeader
-              number="06"
+              number="07"
               category={t.q6.category}
               title={t.q6.title}
               subtitle={t.q6.subtitle}
@@ -1126,13 +1268,12 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         </>
       )}
 
-      {/* PATHWAY 1 (Q03 === Yes): Depth & Duration (Q07 -> Q08) */}
+      {/* PATHWAY 1 (Q04 === Yes): Depth & Duration (Q08 -> Q09) */}
       {isPathwayYes && (
         <>
-
           <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
             <QuestionHeader
-              number="07"
+              number="08"
               category={t.q7.category}
               title={t.q7.title}
               subtitle={t.q7.subtitle}
@@ -1185,7 +1326,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
 
           <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
             <QuestionHeader
-              number="08"
+              number="09"
               category={t.q8.category}
               title={t.q8.title}
               completed={q8Done}
@@ -1221,11 +1362,11 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         </>
       )}
 
-      {/* Question 9 (shown ONLY in Pathway 1 when Q03 === Yes, optional) */}
+      {/* Question 10 (shown ONLY in Pathway 1 when Q04 === Yes, optional) */}
       {isPathwayYes && (
         <section className="rounded-2xl bg-white border border-sky-200/80 p-5 sm:p-7 shadow-sm space-y-4">
           <QuestionHeader
-            number="09"
+            number="10"
             category={t.q9.category}
             title={t.q9.title}
             subtitle={t.q9.subtitle}
@@ -1243,6 +1384,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 if (otherFloodChoice === 'provide') {
                   setOtherFloodChoice(null);
                   setOtherFloodPin(null);
+                  setOtherFloodFrequency('');
                   setOtherFloodRoadName('');
                 } else {
                   setOtherFloodChoice('provide');
@@ -1271,6 +1413,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                 } else {
                   setOtherFloodChoice('skip');
                   setOtherFloodPin(null);
+                  setOtherFloodFrequency('');
                   setOtherFloodRoadName('');
                 }
               }}
@@ -1316,6 +1459,13 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
                 />
               </div>
+
+              <RoadFloodFrequencyPicker
+                label={t.roadFloodFrequency.label}
+                value={otherFloodFrequency}
+                onChange={setOtherFloodFrequency}
+                optionLabels={t.roadFloodFrequency.options}
+              />
             </div>
           )}
         </section>

@@ -31,7 +31,7 @@ function createPopupElement(
     kind === 'flood'
       ? `Flooded Road (${report.verificationStatus})`
       : kind === 'other'
-        ? `Other Flooded Road - Q09 (${report.verificationStatus})`
+        ? `Other Flooded Road - Q10 (${report.verificationStatus})`
         : `Dry Alternative Road (${report.verificationStatus})`;
   container.appendChild(title);
 
@@ -53,6 +53,18 @@ function createPopupElement(
     container.appendChild(roadEl);
   }
 
+  if (kind === 'flood' && report.floodLocation?.floodFrequency) {
+    const freqEl = document.createElement('div');
+    freqEl.className = 'text-slate-700';
+    freqEl.textContent = `Floods: ${report.floodLocation.floodFrequency}`;
+    container.appendChild(freqEl);
+  }
+  if (kind === 'other' && report.otherFloodLocation?.floodFrequency) {
+    const freqEl = document.createElement('div');
+    freqEl.className = 'text-slate-700';
+    freqEl.textContent = `Floods: ${report.otherFloodLocation.floodFrequency}`;
+    container.appendChild(freqEl);
+  }
   if (kind === 'flood' && report.floodDepth) {
     const depthEl = document.createElement('div');
     depthEl.className = 'text-slate-700';
@@ -193,7 +205,7 @@ export default function AdminReportsMap({
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-violet-600 inline-block" />
-          Other flooded road (Q09)
+          Other flooded road (Q10)
         </span>
         {showDryRoads && (
           <span className="inline-flex items-center gap-1.5">

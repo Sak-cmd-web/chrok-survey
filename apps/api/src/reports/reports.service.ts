@@ -29,6 +29,7 @@ export class ReportsService {
       'plov-chrok-dev-fingerprint-secret';
 
     const normalized = JSON.stringify({
+      ageGroup: dto.ageGroup,
       administrativeAreaId: dto.administrativeAreaId,
       areaFloodFrequency: dto.areaFloodFrequency,
       roadFloodedExperience: dto.roadFloodedExperience,
@@ -150,6 +151,7 @@ export class ReportsService {
     const created = await this.prisma.$transaction(async (tx) => {
       const report = await tx.floodReport.create({
         data: {
+          ageGroup: dto.ageGroup,
           administrativeAreaId: dto.administrativeAreaId,
           areaFloodFrequency: dto.areaFloodFrequency,
           roadFloodedBefore: roadFloodedExperienceToBoolean(
@@ -186,6 +188,7 @@ export class ReportsService {
             "longitude",
             "road_name",
             "location_description",
+            "flood_frequency",
             "location"
           )
           VALUES (
@@ -194,6 +197,7 @@ export class ReportsService {
             ${dto.floodLocation.longitude},
             ${roadName},
             ${locationDescription},
+            ${dto.floodLocation.floodFrequency},
             ST_SetSRID(ST_MakePoint(${dto.floodLocation.longitude}, ${dto.floodLocation.latitude}), 4326)::geography
           )
         `;
@@ -211,6 +215,7 @@ export class ReportsService {
             "latitude",
             "longitude",
             "road_name",
+            "flood_frequency",
             "location"
           )
           VALUES (
@@ -218,6 +223,7 @@ export class ReportsService {
             ${dto.otherFloodLocation.latitude},
             ${dto.otherFloodLocation.longitude},
             ${otherRoadName},
+            ${dto.otherFloodLocation.floodFrequency},
             ST_SetSRID(ST_MakePoint(${dto.otherFloodLocation.longitude}, ${dto.otherFloodLocation.latitude}), 4326)::geography
           )
         `;
@@ -253,6 +259,7 @@ export class ReportsService {
     void this.telegramNotifier.notifyNewReport({
       id: created.id,
       submittedAt: created.submittedAt,
+      ageGroup: dto.ageGroup,
       administrativeArea: {
         province: area.province,
         district: area.district,
@@ -272,6 +279,7 @@ export class ReportsService {
               dto.floodLocation.locationDescription,
               MAX_LOCATION_DESCRIPTION_LENGTH,
             ),
+            floodFrequency: dto.floodLocation.floodFrequency,
           }
         : null,
       floodDateType: hasTimingInfo ? dto.floodDateType ?? null : null,
@@ -291,6 +299,7 @@ export class ReportsService {
               dto.otherFloodLocation.roadName,
               MAX_ROAD_NAME_LENGTH,
             ),
+            floodFrequency: dto.otherFloodLocation.floodFrequency,
           }
         : null,
     });

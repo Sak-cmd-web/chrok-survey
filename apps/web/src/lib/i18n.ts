@@ -1,9 +1,11 @@
 import type {
+  AgeGroup,
   AreaFloodFrequency,
   FloodDepth,
   FloodDuration,
   FloodTimePeriod,
   RoadFloodedExperience,
+  RoadFloodFrequency,
 } from '@plov-chrok/shared';
 
 export type Locale = 'en' | 'km';
@@ -25,6 +27,16 @@ export interface Translations {
   skippedLabel: string;
   pathwayBadgeYes: string;
   pathwayBadgeObserved: string;
+  qAge: {
+    category: string;
+    title: string;
+    subtitle: string;
+    options: Record<AgeGroup, string>;
+  };
+  roadFloodFrequency: {
+    label: string;
+    options: Record<RoadFloodFrequency, string>;
+  };
   q1: {
     category: string;
     title: string;
@@ -124,11 +136,13 @@ export interface Translations {
     emptyHint: string;
   };
   validation: {
+    qAge: string;
     q1: string;
     q2: string;
     q3: string;
     q4Pin: string;
     q4Confirm: string;
+    q4RoadFrequency: string;
     q5Type: string;
     q5Date: string;
     q5Future: string;
@@ -138,6 +152,7 @@ export interface Translations {
     q4ObservedChoice: string;
     q9Choice: string;
     q9Confirm: string;
+    q9RoadFrequency: string;
     generic: string;
   };
   footer: {
@@ -158,7 +173,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
   en: {
     brandSubtitle: 'Cambodia Community Road Flood Platform',
     adminLink: 'Admin',
-    heroBadge: '9 Short Questions • Saved Directly to Flood Database',
+    heroBadge: '10 Short Questions • Saved Directly to Flood Database',
     heroTitle: 'Help map flooded roads and keep communities moving safely',
     heroDescription:
       'Answer the questions below in order and tap the map to mark any flooded road or dry alternative street.',
@@ -176,6 +191,30 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     skippedLabel: 'Skipped',
     pathwayBadgeYes: 'Commute road flooded — full flood details',
     pathwayBadgeObserved: 'Alternate path — report a road you once saw flooded',
+    qAge: {
+      category: 'Demographics',
+      title: 'What is your age group?',
+      subtitle: 'Helps us understand who travels along flooded routes.',
+      options: {
+        'Under 18': 'Under 18',
+        '18–25': '18–25',
+        '26–35': '26–35',
+        '36–50': '36–50',
+        '51+': '51+',
+        'Prefer not to say': 'Prefer not to say',
+      },
+    },
+    roadFloodFrequency: {
+      label: 'How often does this road flood? *',
+      options: {
+        'Several times a year': 'Several times a year',
+        'Every rainy season': 'Every rainy season',
+        'Every year': 'Every year',
+        'Every few years': 'Every few years',
+        'Only once': 'Only once',
+        'Not sure': 'Not sure',
+      },
+    },
     q1: {
       category: 'General Area',
       title: 'Which area do you live in?',
@@ -331,26 +370,31 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         'No pin placed yet — tap directly on the road in the map above.',
     },
     validation: {
-      q1: 'Question 1: Please select your Province / Capital, District / Khan, and Commune / Sangkat.',
-      q2: 'Question 2: Please select how often your area floods when it rains heavily.',
-      q3: 'Question 3: Please select whether the road you use to commute every day has ever flooded.',
-      q4Pin: 'Question 4: Please tap the flooded road on the map to place a pin.',
+      qAge: 'Question 1: Please select your age group.',
+      q1: 'Question 2: Please select your Province / Capital, District / Khan, and Commune / Sangkat.',
+      q2: 'Question 3: Please select how often your area floods when it rains heavily.',
+      q3: 'Question 4: Please select whether the road you use to commute every day has ever flooded.',
+      q4Pin: 'Question 5: Please tap the flooded road on the map to place a pin.',
       q4Confirm:
-        'Question 4: Please click "Confirm flooded road location" below the map.',
+        'Question 5: Please click "Confirm flooded road location" below the map.',
+      q4RoadFrequency:
+        'Question 5: Please select how often this pinned road floods.',
       q5Type:
-        'Question 5: Please select which month the flooding happened, or choose "Not sure".',
+        'Question 6: Please select which month the flooding happened, or choose "Not sure".',
       q5Date:
-        'Question 5: Please select a valid month or choose "Not sure".',
-      q5Future: 'Question 5: Flood month cannot be in the future.',
-      q6: 'Question 6: Please select when you saw the flooding.',
-      q7: 'Question 7: Please select how deep the floodwater was.',
-      q8: 'Question 8: Please select how long the water took to go away.',
+        'Question 6: Please select a valid month or choose "Not sure".',
+      q5Future: 'Question 6: Flood month cannot be in the future.',
+      q6: 'Question 7: Please select when you saw the flooding.',
+      q7: 'Question 8: Please select how deep the floodwater was.',
+      q8: 'Question 9: Please select how long the water took to go away.',
       q4ObservedChoice:
-        'Question 4: Please pin a road you once saw flooded or choose Skip.',
+        'Question 5: Please pin a road you once saw flooded or choose Skip.',
       q9Choice:
-        'Question 9: Please pin another flooded road or choose "Skip — No other road".',
+        'Question 10: Please pin another flooded road or choose "Skip — No other road".',
       q9Confirm:
-        'Question 9: Please click "Confirm other flooded road" below the map, or choose "Skip — No other road".',
+        'Question 10: Please click "Confirm other flooded road" below the map, or choose "Skip — No other road".',
+      q9RoadFrequency:
+        'Question 10: Please select how often the other pinned road floods.',
       generic: 'Please check your answers and try again.',
     },
     footer: {
@@ -370,7 +414,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
   km: {
     brandSubtitle: 'Community Flood Map · ផែនទីផ្លូវលិចទឹកសហគមន៍',
     adminLink: 'Admin',
-    heroBadge: '9 Short Questions · រក្សាទុកផ្ទាល់ទៅ Database',
+    heroBadge: '10 Short Questions · រក្សាទុកផ្ទាល់ទៅ Database',
     heroTitle: 'រាយការណ៍ផ្លូវលិចទឹក · Report Flooded Roads',
     heroDescription:
       'ឆ្លើយសំណួរខាងក្រោម និង tap the map ដើម្បីកំណត់ផ្លូវលិចទឹក។',
@@ -388,6 +432,30 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     skippedLabel: 'បានរំលង',
     pathwayBadgeYes: 'ផ្លូវធ្វើដំណើរធ្លាប់លិចទឹក — បំពេញព័ត៌មានលម្អិត',
     pathwayBadgeObserved: 'ជម្រើសផ្សេង — រាយការណ៍ផ្លូវដែលអ្នកធ្លាប់ឃើញលិចទឹក',
+    qAge: {
+      category: 'ប្រជាសាស្ត្រ',
+      title: 'តើអ្នកស្ថិតក្នុងក្រុមអាយុប៉ុន្មាន?',
+      subtitle: 'ជួយឱ្យយើងយល់ពីអ្នកធ្វើដំណើរតាមផ្លូវលិចទឹក។',
+      options: {
+        'Under 18': 'ក្រោម ១៨ ឆ្នាំ',
+        '18–25': '១៨–២៥ ឆ្នាំ',
+        '26–35': '២៦–៣៥ ឆ្នាំ',
+        '36–50': '៣៦–៥០ ឆ្នាំ',
+        '51+': '៥១ ឆ្នាំឡើងទៅ',
+        'Prefer not to say': 'មិនបង្ហាញ',
+      },
+    },
+    roadFloodFrequency: {
+      label: 'តើផ្លូវនេះលិចទឹកញឹកញាប់ប៉ុណ្ណា? *',
+      options: {
+        'Several times a year': 'ច្រើនដងក្នុងមួយឆ្នាំ',
+        'Every rainy season': 'រាល់រដូវវស្សា',
+        'Every year': 'រាល់ឆ្នាំ',
+        'Every few years': 'រៀងរាល់ពីរបីឆ្នាំម្តង',
+        'Only once': 'តែម្តងគត់',
+        'Not sure': 'មិនប្រាកដ',
+      },
+    },
     q1: {
       category: 'តំបន់ទូទៅ',
       title: 'តើអ្នករស់នៅក្នុងតំបន់ណា?',
@@ -543,26 +611,31 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         'មិនទាន់មានម្ជុលនៅឡើយទេ — សូមចុចផ្ទាល់លើផ្លូវក្នុងផែនទីខាងលើ។',
     },
     validation: {
-      q1: 'សំណួរទី ១៖ សូមជ្រើសរើស ខេត្ត/រាជធានី ស្រុក/ខណ្ឌ និង ឃុំ/សង្កាត់ របស់អ្នក។',
-      q2: 'សំណួរទី ២៖ សូមជ្រើសរើសថាតើតំបន់របស់អ្នកលិចទឹកញឹកញាប់ប៉ុណ្ណា។',
-      q3: 'សំណួរទី ៣៖ សូមជ្រើសរើសថាតើផ្លូវដែលអ្នកប្រើសម្រាប់ធ្វើដំណើរជារៀងរាល់ថ្ងៃធ្លាប់លិចទឹកដែរឬទេ។',
-      q4Pin: 'សំណួរទី ៤៖ សូមចុចលើផ្លូវលិចទឹកនៅលើផែនទីដើម្បីដាក់ម្ជុល។',
+      qAge: 'សំណួរទី ១៖ សូមជ្រើសរើសក្រុមអាយុរបស់អ្នក។',
+      q1: 'សំណួរទី ២៖ សូមជ្រើសរើស ខេត្ត/រាជធានី ស្រុក/ខណ្ឌ និង ឃុំ/សង្កាត់ របស់អ្នក។',
+      q2: 'សំណួរទី ៣៖ សូមជ្រើសរើសថាតើតំបន់របស់អ្នកលិចទឹកញឹកញាប់ប៉ុណ្ណា។',
+      q3: 'សំណួរទី ៤៖ សូមជ្រើសរើសថាតើផ្លូវដែលអ្នកប្រើសម្រាប់ធ្វើដំណើរជារៀងរាល់ថ្ងៃធ្លាប់លិចទឹកដែរឬទេ។',
+      q4Pin: 'សំណួរទី ៥៖ សូមចុចលើផ្លូវលិចទឹកនៅលើផែនទីដើម្បីដាក់ម្ជុល។',
       q4Confirm:
-        'សំណួរទី ៤៖ សូមចុចប៊ូតុង "បញ្ជាក់ទីតាំងផ្លូវលិចទឹក" នៅខាងក្រោមផែនទី។',
+        'សំណួរទី ៥៖ សូមចុចប៊ូតុង "បញ្ជាក់ទីតាំងផ្លូវលិចទឹក" នៅខាងក្រោមផែនទី។',
+      q4RoadFrequency:
+        'សំណួរទី ៥៖ សូមជ្រើសរើសថាតើផ្លូវនេះលិចទឹកញឹកញាប់ប៉ុណ្ណា។',
       q5Type:
-        'សំណួរទី ៥៖ សូមជ្រើសរើសខែដែលទឹកលិច ឬជ្រើសរើស "មិនប្រាកដ"។',
+        'សំណួរទី ៦៖ សូមជ្រើសរើសខែដែលទឹកលិច ឬជ្រើសរើស "មិនប្រាកដ"។',
       q5Date:
-        'សំណួរទី ៥៖ សូមជ្រើសរើសខែ ឬជ្រើសរើស "មិនប្រាកដ"។',
-      q5Future: 'សំណួរទី ៥៖ ខែលិចទឹកមិនអាចនៅពេលអនាគតបានទេ។',
-      q6: 'សំណួរទី ៦៖ សូមជ្រើសរើសពេលវេលាដែលអ្នកបានឃើញការលិចទឹក។',
-      q7: 'សំណួរទី ៧៖ សូមជ្រើសរើសជម្រៅទឹកលិច។',
-      q8: 'សំណួរទី ៨៖ សូមជ្រើសរើសរយៈពេលដែលទឹកស្រកទៅវិញ។',
+        'សំណួរទី ៦៖ សូមជ្រើសរើសខែ ឬជ្រើសរើស "មិនប្រាកដ"។',
+      q5Future: 'សំណួរទី ៦៖ ខែលិចទឹកមិនអាចនៅពេលអនាគតបានទេ។',
+      q6: 'សំណួរទី ៧៖ សូមជ្រើសរើសពេលវេលាដែលអ្នកបានឃើញការលិចទឹក។',
+      q7: 'សំណួរទី ៨៖ សូមជ្រើសរើសជម្រៅទឹកលិច។',
+      q8: 'សំណួរទី ៩៖ សូមជ្រើសរើសរយៈពេលដែលទឹកស្រកទៅវិញ។',
       q4ObservedChoice:
-        'សំណួរទី ៤៖ សូមកំណត់ផ្លូវដែលអ្នកធ្លាប់ឃើញលិចទឹក ឬជ្រើសរើស រំលង។',
+        'សំណួរទី ៥៖ សូមកំណត់ផ្លូវដែលអ្នកធ្លាប់ឃើញលិចទឹក ឬជ្រើសរើស រំលង។',
       q9Choice:
-        'សំណួរទី ៩៖ សូមកំណត់ផ្លូវលិចទឹកមួយទៀត ឬជ្រើសរើស "រំលង — មិនមានទេ"។',
+        'សំណួរទី ១០៖ សូមកំណត់ផ្លូវលិចទឹកមួយទៀត ឬជ្រើសរើស "រំលង — មិនមានទេ"។',
       q9Confirm:
-        'សំណួរទី ៩៖ សូមចុច "បញ្ជាក់ទីតាំងផ្លូវលិចទឹកមួយទៀត" ឬជ្រើសរើស "រំលង — មិនមានទេ"។',
+        'សំណួរទី ១០៖ សូមចុច "បញ្ជាក់ទីតាំងផ្លូវលិចទឹកមួយទៀត" ឬជ្រើសរើស "រំលង — មិនមានទេ"។',
+      q9RoadFrequency:
+        'សំណួរទី ១០៖ សូមជ្រើសរើសថាតើផ្លូវលិចទឹកផ្សេងទៀតនេះលិចទឹកញឹកញាប់ប៉ុណ្ណា។',
       generic: 'សូមពិនិត្យចម្លើយរបស់អ្នក ហើយព្យាយាមម្តងទៀត។',
     },
     footer: {

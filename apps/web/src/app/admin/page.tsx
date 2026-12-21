@@ -519,11 +519,11 @@ export default function AdminDashboardPage() {
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Submitted</th>
-                  <th className="px-4 py-3 font-semibold">Q01 & Q02 Area</th>
-                  <th className="px-4 py-3 font-semibold">Q03 & Q04 Flooded Road</th>
-                  <th className="px-4 py-3 font-semibold">Q05 & Q06 When</th>
-                  <th className="px-4 py-3 font-semibold">Q07 & Q08 Depth / Duration</th>
-                  <th className="px-4 py-3 font-semibold">Q09 / Alt</th>
+                  <th className="px-4 py-3 font-semibold">Q01–Q03 Respondent & Area</th>
+                  <th className="px-4 py-3 font-semibold">Q04 & Q05 Flooded Road</th>
+                  <th className="px-4 py-3 font-semibold">Q06 & Q07 When</th>
+                  <th className="px-4 py-3 font-semibold">Q08 & Q09 Depth / Duration</th>
+                  <th className="px-4 py-3 font-semibold">Q10 / Alt</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold text-right">
                     Actions
@@ -559,19 +559,25 @@ export default function AdminDashboardPage() {
                               {report.administrativeArea.district},{' '}
                               {report.administrativeArea.province}
                             </div>
-                            <div className="text-[11px] text-slate-400">
-                              Q02: {report.areaFloodFrequency}
+                            <div className="text-[11px] text-slate-500">
+                              Q01 Age: {report.ageGroup ?? '—'} · Q03:{' '}
+                              {report.areaFloodFrequency}
                             </div>
                           </td>
                           <td className="px-4 py-3">
                             <div className="text-[11px] font-semibold text-slate-600 mb-0.5">
-                              Q03: {commuteExp}
+                              Q04: {commuteExp}
                             </div>
                             {report.floodLocation ? (
                               <div>
                                 <div className="font-medium text-slate-800">
                                   {report.floodLocation.roadName || 'Unnamed road'}
                                 </div>
+                                {report.floodLocation.floodFrequency && (
+                                  <div className="text-xs text-brand-700 font-medium">
+                                    Floods: {report.floodLocation.floodFrequency}
+                                  </div>
+                                )}
                                 {report.floodLocation.locationDescription && (
                                   <div className="text-xs text-slate-600">
                                     {report.floodLocation.locationDescription}
@@ -606,6 +612,11 @@ export default function AdminDashboardPage() {
                                 <div className="font-medium text-violet-700">
                                   Other: {report.otherFloodLocation.roadName || 'Pinned road'}
                                 </div>
+                                {report.otherFloodLocation.floodFrequency && (
+                                  <div className="text-[11px] text-violet-600">
+                                    Floods: {report.otherFloodLocation.floodFrequency}
+                                  </div>
+                                )}
                                 <div className="font-mono text-[11px] text-slate-500">
                                   {report.otherFloodLocation.latitude.toFixed(4)},{' '}
                                   {report.otherFloodLocation.longitude.toFixed(4)}
@@ -685,7 +696,7 @@ export default function AdminDashboardPage() {
                               <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
                                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                                   <span className="font-bold text-slate-900">
-                                    Full Form Answers (Q01–Q09)
+                                    Full Form Answers (Q01–Q10)
                                   </span>
                                   <span className="font-mono text-[11px] text-slate-500">
                                     ID: {report.id}
@@ -694,7 +705,15 @@ export default function AdminDashboardPage() {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                   <div>
                                     <div className="text-slate-500 font-medium">
-                                      Q01 Residential Area
+                                      Q01 Age Group
+                                    </div>
+                                    <div className="text-slate-900 font-semibold mt-0.5">
+                                      {report.ageGroup ?? '—'}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Q02 Residential Area
                                     </div>
                                     <div className="text-slate-900 font-semibold mt-0.5">
                                       {report.administrativeArea.commune},{' '}
@@ -704,7 +723,7 @@ export default function AdminDashboardPage() {
                                   </div>
                                   <div>
                                     <div className="text-slate-500 font-medium">
-                                      Q02 Area Often Floods
+                                      Q03 Area Often Floods
                                     </div>
                                     <div className="text-slate-900 font-semibold mt-0.5">
                                       {report.areaFloodFrequency}
@@ -712,7 +731,7 @@ export default function AdminDashboardPage() {
                                   </div>
                                   <div>
                                     <div className="text-slate-500 font-medium">
-                                      Q03 Commute Road Flooded Before
+                                      Q04 Commute Road Flooded Before
                                     </div>
                                     <div className="text-slate-900 font-semibold mt-0.5">
                                       {commuteExp}
@@ -720,7 +739,7 @@ export default function AdminDashboardPage() {
                                   </div>
                                   <div>
                                     <div className="text-slate-500 font-medium">
-                                      Q04 Pinned Flooded Road
+                                      Q05 Pinned Flooded Road
                                     </div>
                                     <div className="text-slate-900 mt-0.5">
                                       {report.floodLocation ? (
@@ -728,6 +747,11 @@ export default function AdminDashboardPage() {
                                           <div className="font-semibold">
                                             {report.floodLocation.roadName || 'Unnamed road'}
                                           </div>
+                                          {report.floodLocation.floodFrequency && (
+                                            <div className="text-brand-700 font-medium">
+                                              Floods: {report.floodLocation.floodFrequency}
+                                            </div>
+                                          )}
                                           {report.floodLocation.locationDescription && (
                                             <div className="text-slate-600">
                                               {report.floodLocation.locationDescription}
@@ -745,7 +769,7 @@ export default function AdminDashboardPage() {
                                   </div>
                                   <div>
                                     <div className="text-slate-500 font-medium">
-                                      Q05 Flood Month
+                                      Q06 Flood Month
                                     </div>
                                     <div className="text-slate-900 font-semibold mt-0.5">
                                       {formatFloodWhen(report)}
@@ -753,7 +777,7 @@ export default function AdminDashboardPage() {
                                   </div>
                                   <div>
                                     <div className="text-slate-500 font-medium">
-                                      Q06 Time Seen
+                                      Q07 Time Seen
                                     </div>
                                     <div className="text-slate-900 font-semibold mt-0.5">
                                       {report.floodTimePeriod ?? '—'}
@@ -761,7 +785,7 @@ export default function AdminDashboardPage() {
                                   </div>
                                   <div>
                                     <div className="text-slate-500 font-medium">
-                                      Q07 Water Depth
+                                      Q08 Water Depth
                                     </div>
                                     <div className="text-slate-900 font-semibold mt-0.5">
                                       {report.floodDepth ?? '—'}
@@ -769,7 +793,7 @@ export default function AdminDashboardPage() {
                                   </div>
                                   <div>
                                     <div className="text-slate-500 font-medium">
-                                      Q08 Flood Duration
+                                      Q09 Flood Duration
                                     </div>
                                     <div className="text-slate-900 font-semibold mt-0.5">
                                       {report.floodDuration ?? '—'}
@@ -777,7 +801,7 @@ export default function AdminDashboardPage() {
                                   </div>
                                   <div>
                                     <div className="text-slate-500 font-medium">
-                                      Q09 Other Flooded Road
+                                      Q10 Other Flooded Road
                                     </div>
                                     <div className="text-slate-900 mt-0.5">
                                       {report.otherFloodLocation ? (
@@ -785,6 +809,11 @@ export default function AdminDashboardPage() {
                                           <div className="font-semibold">
                                             {report.otherFloodLocation.roadName || 'Unnamed road'}
                                           </div>
+                                          {report.otherFloodLocation.floodFrequency && (
+                                            <div className="text-violet-700 font-medium">
+                                              Floods: {report.otherFloodLocation.floodFrequency}
+                                            </div>
+                                          )}
                                           <div className="font-mono text-[11px] text-slate-500">
                                             {report.otherFloodLocation.latitude.toFixed(6)},{' '}
                                             {report.otherFloodLocation.longitude.toFixed(6)}

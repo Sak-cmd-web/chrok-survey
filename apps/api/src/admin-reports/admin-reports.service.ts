@@ -14,11 +14,13 @@ import {
   roadFloodedExperienceToBoolean,
 } from '@plov-chrok/shared';
 import type {
+  AgeGroup,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
   FloodDuration,
   FloodTimePeriod,
+  RoadFloodFrequency,
   VerificationStatus,
 } from '@plov-chrok/shared';
 import { buildCsvDocument } from '../common/csv-export.util';
@@ -43,6 +45,7 @@ const REPORT_INCLUDE = {
       longitude: true,
       roadName: true,
       locationDescription: true,
+      floodFrequency: true,
     },
   },
   otherFloodLocation: {
@@ -51,6 +54,7 @@ const REPORT_INCLUDE = {
       latitude: true,
       longitude: true,
       roadName: true,
+      floodFrequency: true,
     },
   },
   dryRoadLocation: {
@@ -74,6 +78,7 @@ export class AdminReportsService {
   private mapReportToDto(report: ReportWithRelations): FloodReportDto {
     return {
       id: report.id,
+      ageGroup: (report.ageGroup as AgeGroup | null) ?? null,
       administrativeAreaId: report.administrativeAreaId,
       administrativeArea: report.administrativeArea,
       areaFloodFrequency: report.areaFloodFrequency as AreaFloodFrequency,
@@ -91,8 +96,22 @@ export class AdminReportsService {
       adminNotes: report.adminNotes,
       reviewedAt: report.reviewedAt ? report.reviewedAt.toISOString() : null,
       createdAt: report.createdAt.toISOString(),
-      floodLocation: report.floodLocation,
-      otherFloodLocation: report.otherFloodLocation,
+      floodLocation: report.floodLocation
+        ? {
+            ...report.floodLocation,
+            floodFrequency:
+              (report.floodLocation.floodFrequency as RoadFloodFrequency | null) ??
+              null,
+          }
+        : null,
+      otherFloodLocation: report.otherFloodLocation
+        ? {
+            ...report.otherFloodLocation,
+            floodFrequency:
+              (report.otherFloodLocation.floodFrequency as RoadFloodFrequency | null) ??
+              null,
+          }
+        : null,
       dryRoadLocation: report.dryRoadLocation,
     };
   }
@@ -317,6 +336,9 @@ export class AdminReportsService {
     const updated = await this.prisma.$transaction(async (tx) => {
       const data: Prisma.FloodReportUpdateInput = {};
 
+      if (dto.ageGroup !== undefined) {
+        data.ageGroup = dto.ageGroup;
+      }
       if (dto.administrativeAreaId !== undefined) {
         data.administrativeArea = {
           connect: { id: dto.administrativeAreaId },
@@ -391,6 +413,7 @@ export class AdminReportsService {
             "longitude",
             "road_name",
             "location_description",
+            "flood_frequency",
             "location"
           )
           VALUES (
@@ -399,6 +422,7 @@ export class AdminReportsService {
             ${dto.floodLocation.longitude},
             ${roadName},
             ${locationDescription},
+            ${dto.floodLocation.floodFrequency ?? null},
             ST_SetSRID(ST_MakePoint(${dto.floodLocation.longitude}, ${dto.floodLocation.latitude}), 4326)::geography
           )
           ON CONFLICT ("flood_report_id") DO UPDATE SET
@@ -406,6 +430,7 @@ export class AdminReportsService {
             "longitude" = EXCLUDED."longitude",
             "road_name" = EXCLUDED."road_name",
             "location_description" = EXCLUDED."location_description",
+            "flood_frequency" = EXCLUDED."flood_frequency",
             "location" = EXCLUDED."location"
         `;
       }
@@ -464,6 +489,7 @@ export class AdminReportsService {
       'report_id',
       'submitted_at',
       'verification_status',
+      'age_group',
       'province',
       'district',
       'commune',
@@ -478,9 +504,11 @@ export class AdminReportsService {
       'flood_longitude',
       'flood_road_name',
       'flood_location_description',
+      'flood_road_frequency',
       'other_flood_latitude',
       'other_flood_longitude',
       'other_flood_road_name',
+      'other_flood_road_frequency',
       'dry_road_latitude',
       'dry_road_longitude',
       'dry_road_name',
@@ -492,6 +520,7 @@ export class AdminReportsService {
       row.id,
       row.submittedAt.toISOString(),
       row.verificationStatus,
+      row.ageGroup ?? '',
       row.administrativeArea.province,
       row.administrativeArea.district,
       row.administrativeArea.commune,
@@ -510,9 +539,11 @@ export class AdminReportsService {
       row.floodLocation?.longitude ?? '',
       row.floodLocation?.roadName ?? '',
       row.floodLocation?.locationDescription ?? '',
+      row.floodLocation?.floodFrequency ?? '',
       row.otherFloodLocation?.latitude ?? '',
       row.otherFloodLocation?.longitude ?? '',
       row.otherFloodLocation?.roadName ?? '',
+      row.otherFloodLocation?.floodFrequency ?? '',
       row.dryRoadLocation?.latitude ?? '',
       row.dryRoadLocation?.longitude ?? '',
       row.dryRoadLocation?.roadName ?? '',
@@ -546,6 +577,7 @@ export class AdminReportsService {
             district: report.administrativeArea.district,
             commune: report.administrativeArea.commune,
             areaFloodFrequency: report.areaFloodFrequency,
+            ageGroup: report.ageGroup,
             floodDate: report.floodDate,
             floodDateType: report.floodDateType,
             floodTimePeriod: report.floodTimePeriod,
@@ -553,6 +585,7 @@ export class AdminReportsService {
             floodDuration: report.floodDuration,
             roadName: report.floodLocation.roadName,
             locationDescription: report.floodLocation.locationDescription,
+            floodFrequency: report.floodLocation.floodFrequency,
             submittedAt: report.submittedAt,
           },
         });
@@ -576,6 +609,7 @@ export class AdminReportsService {
             district: report.administrativeArea.district,
             commune: report.administrativeArea.commune,
             roadName: report.otherFloodLocation.roadName,
+            floodFrequency: report.otherFloodLocation.floodFrequency,
             submittedAt: report.submittedAt,
           },
         });

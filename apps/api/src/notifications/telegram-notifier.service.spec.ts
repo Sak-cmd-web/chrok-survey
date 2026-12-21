@@ -18,6 +18,7 @@ describe('TelegramNotifierService', () => {
     const msg = service.formatReportMessage({
       id: '22222222-2222-4222-8222-222222222222',
       submittedAt: new Date('2026-12-21T02:00:00.000Z'),
+      ageGroup: '18–25',
       administrativeArea: {
         province: 'Phnom Penh',
         district: 'Chamkar Mon',
@@ -30,6 +31,7 @@ describe('TelegramNotifierService', () => {
         longitude: 104.9282,
         roadName: '<script>alert(1)</script> & Street 271',
         locationDescription: 'Near <Market>',
+        floodFrequency: 'Every year',
       },
       floodDateType: 'estimated',
       floodDate: '2026-10-01',
@@ -40,14 +42,18 @@ describe('TelegramNotifierService', () => {
         latitude: 11.56,
         longitude: 104.92,
         roadName: 'Street 63',
+        floodFrequency: 'Every rainy season',
       },
     });
 
     expect(msg).not.toContain('<script>');
     expect(msg).toContain('&lt;script&gt;alert(1)&lt;/script&gt; &amp; Street 271');
     expect(msg).toContain('Near &lt;Market&gt;');
-    expect(msg).toContain('Q05 Flood Month:</b> 2026-10');
-    expect(msg).toContain('Q09 Other Flooded Road:');
+    expect(msg).toContain('Q01 Age Group:</b> 18–25');
+    expect(msg).toContain('Road Flood Frequency:</b> Every year');
+    expect(msg).toContain('Q06 Flood Month:</b> 2026-10');
+    expect(msg).toContain('Q10 Other Flooded Road:');
+    expect(msg).toContain('Other Road Flood Frequency:</b> Every rainy season');
   });
 
   it('skips sending when TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is missing', async () => {

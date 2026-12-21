@@ -9,6 +9,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import {
+  AGE_GROUP_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   FLOOD_DATE_TYPE_OPTIONS,
   FLOOD_DEPTH_OPTIONS,
@@ -19,6 +20,7 @@ import {
   VERIFICATION_STATUS_OPTIONS,
 } from '@plov-chrok/shared';
 import type {
+  AgeGroup,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
@@ -34,6 +36,11 @@ import {
 } from '../../reports/dto/create-flood-report.dto';
 
 export class AdminUpdateReportDto {
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsIn(AGE_GROUP_OPTIONS)
+  ageGroup?: AgeGroup | null;
+
   @IsOptional()
   @IsUUID('4')
   administrativeAreaId?: string;

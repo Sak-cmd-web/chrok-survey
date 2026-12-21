@@ -1,17 +1,20 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type {
+  AgeGroup,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
   FloodDuration,
   FloodTimePeriod,
   RoadFloodedExperience,
+  RoadFloodFrequency,
 } from '@plov-chrok/shared';
 
 export interface NewReportNotificationPayload {
   id: string;
   submittedAt: Date;
+  ageGroup?: AgeGroup | null;
   administrativeArea: {
     province: string;
     district: string;
@@ -24,6 +27,7 @@ export interface NewReportNotificationPayload {
     longitude: number;
     roadName: string | null;
     locationDescription: string | null;
+    floodFrequency?: RoadFloodFrequency | null;
   } | null;
   floodDateType?: FloodDateType | null;
   floodDate?: string | null;
@@ -34,6 +38,7 @@ export interface NewReportNotificationPayload {
     latitude: number;
     longitude: number;
     roadName: string | null;
+    floodFrequency?: RoadFloodFrequency | null;
   } | null;
 }
 
@@ -74,21 +79,25 @@ export class TelegramNotifierService {
       `<b>ID:</b> <code>${escapeTelegramHtml(payload.id)}</code>`,
       `<b>Submitted (ICT):</b> ${escapeTelegramHtml(formatCambodiaTime(payload.submittedAt))}`,
       '',
-      `<b>Q01 Area:</b> ${escapeTelegramHtml(payload.administrativeArea.commune)}, ${escapeTelegramHtml(payload.administrativeArea.district)}, ${escapeTelegramHtml(payload.administrativeArea.province)}`,
-      `<b>Q02 Area Floods:</b> ${escapeTelegramHtml(payload.areaFloodFrequency)}`,
-      `<b>Q03 Commute Road Flooded:</b> ${escapeTelegramHtml(payload.roadFloodedExperience)}`,
+      `<b>Q01 Age Group:</b> ${escapeTelegramHtml(payload.ageGroup ?? 'Not provided')}`,
+      `<b>Q02 Area:</b> ${escapeTelegramHtml(payload.administrativeArea.commune)}, ${escapeTelegramHtml(payload.administrativeArea.district)}, ${escapeTelegramHtml(payload.administrativeArea.province)}`,
+      `<b>Q03 Area Floods:</b> ${escapeTelegramHtml(payload.areaFloodFrequency)}`,
+      `<b>Q04 Commute Road Flooded:</b> ${escapeTelegramHtml(payload.roadFloodedExperience)}`,
     ];
 
     if (payload.floodLocation) {
-      const { latitude, longitude, roadName, locationDescription } =
+      const { latitude, longitude, roadName, locationDescription, floodFrequency } =
         payload.floodLocation;
       const label =
         payload.roadFloodedExperience === 'Yes'
-          ? 'Q04 Flooded Road'
-          : 'Q04 Observed Flooded Road';
+          ? 'Q05 Flooded Road'
+          : 'Q05 Observed Flooded Road';
       lines.push(
         `<b>${label}:</b> <a href="${formatOsmLink(latitude, longitude)}">${latitude.toFixed(6)}, ${longitude.toFixed(6)}</a>`,
       );
+      if (floodFrequency) {
+        lines.push(`<b>Road Flood Frequency:</b> ${escapeTelegramHtml(floodFrequency)}`);
+      }
       if (roadName) {
         lines.push(`<b>Road Name:</b> ${escapeTelegramHtml(roadName)}`);
       }
@@ -98,7 +107,7 @@ export class TelegramNotifierService {
         );
       }
     } else if (payload.roadFloodedExperience !== 'Yes') {
-      lines.push('<b>Q04 Observed Flooded Road:</b> Skipped');
+      lines.push('<b>Q05 Observed Flooded Road:</b> Skipped');
     }
 
     if (payload.roadFloodedExperience === 'Yes' || payload.floodLocation) {
@@ -106,25 +115,31 @@ export class TelegramNotifierService {
         payload.floodDateType === 'not_sure' || !payload.floodDate
           ? 'Not sure'
           : payload.floodDate.slice(0, 7);
-      lines.push(`<b>Q05 Flood Month:</b> ${escapeTelegramHtml(monthText)}`);
+      lines.push(`<b>Q06 Flood Month:</b> ${escapeTelegramHtml(monthText)}`);
       lines.push(
-        `<b>Q06 Time Seen:</b> ${escapeTelegramHtml(payload.floodTimePeriod ?? 'Not sure')}`,
+        `<b>Q07 Time Seen:</b> ${escapeTelegramHtml(payload.floodTimePeriod ?? 'Not sure')}`,
       );
     }
 
     if (payload.roadFloodedExperience === 'Yes') {
       lines.push(
-        `<b>Q07 Water Depth:</b> ${escapeTelegramHtml(payload.floodDepth ?? 'Not sure')}`,
+        `<b>Q08 Water Depth:</b> ${escapeTelegramHtml(payload.floodDepth ?? 'Not sure')}`,
       );
       lines.push(
-        `<b>Q08 Duration:</b> ${escapeTelegramHtml(payload.floodDuration ?? 'Not sure')}`,
+        `<b>Q09 Duration:</b> ${escapeTelegramHtml(payload.floodDuration ?? 'Not sure')}`,
       );
 
       if (payload.otherFloodLocation) {
-        const { latitude, longitude, roadName } = payload.otherFloodLocation;
+        const { latitude, longitude, roadName, floodFrequency } =
+          payload.otherFloodLocation;
         lines.push(
-          `<b>Q09 Other Flooded Road:</b> <a href="${formatOsmLink(latitude, longitude)}">${latitude.toFixed(6)}, ${longitude.toFixed(6)}</a>`,
+          `<b>Q10 Other Flooded Road:</b> <a href="${formatOsmLink(latitude, longitude)}">${latitude.toFixed(6)}, ${longitude.toFixed(6)}</a>`,
         );
+        if (floodFrequency) {
+          lines.push(
+            `<b>Other Road Flood Frequency:</b> ${escapeTelegramHtml(floodFrequency)}`,
+          );
+        }
         if (roadName) {
           lines.push(
             `<b>Other Road Name:</b> ${escapeTelegramHtml(roadName)}`,
