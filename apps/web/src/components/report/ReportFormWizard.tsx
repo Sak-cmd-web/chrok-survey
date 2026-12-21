@@ -44,9 +44,10 @@ import {
   ApiRequestError,
   fetchCommunes,
   fetchDistricts,
-  fetchProvinces,
   submitPublicFloodReport,
 } from '@/lib/api-client';
+
+const LOCKED_PROVINCE = 'Phnom Penh';
 import { TRANSLATIONS, type Locale } from '@/lib/i18n';
 import type { SelectedMapLocation } from '@/components/map/RoadLocationPicker';
 
@@ -197,8 +198,7 @@ interface ReportFormWizardProps {
 export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const t = TRANSLATIONS[locale];
 
-  // Question 1: Administrative area (loaded from PostgreSQL)
-  const [provinces, setProvinces] = useState<string[]>([]);
+  // Question 2: Administrative area (locked to Phnom Penh, districts/communes loaded from PostgreSQL)
   const [districts, setDistricts] = useState<string[]>([]);
   const [communes, setCommunes] = useState<
     Array<{ id: string; commune: string }>
@@ -206,7 +206,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const [loadingAreas, setLoadingAreas] = useState(true);
   const [areaError, setAreaError] = useState<string | null>(null);
 
-  const [selectedProvince, setSelectedProvince] = useState('');
+  const [selectedProvince, setSelectedProvince] = useState(LOCKED_PROVINCE);
   const [selectedDistrict, setSelectedDistrict] = useState('');
   const [administrativeAreaId, setAdministrativeAreaId] = useState('');
 
@@ -269,10 +269,11 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   useEffect(() => {
     let active = true;
     setLoadingAreas(true);
-    fetchProvinces()
+    fetchDistricts(LOCKED_PROVINCE)
       .then((list) => {
         if (active) {
-          setProvinces(list);
+          setSelectedProvince(LOCKED_PROVINCE);
+          setDistricts(list);
           setAreaError(null);
         }
       })
@@ -291,22 +292,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleProvinceChange = async (province: string) => {
-    setSelectedProvince(province);
-    setSelectedDistrict('');
-    setAdministrativeAreaId('');
-    setDistricts([]);
-    setCommunes([]);
-    if (!province) return;
-
-    try {
-      const list = await fetchDistricts(province);
-      setDistricts(list);
-    } catch {
-      setAreaError(t.districtLoadError);
-    }
-  };
-
   const handleDistrictChange = async (district: string) => {
     setSelectedDistrict(district);
     setAdministrativeAreaId('');
@@ -323,10 +308,9 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
 
   const handleResetForm = () => {
     setAgeGroup('');
-    setSelectedProvince('');
+    setSelectedProvince(LOCKED_PROVINCE);
     setSelectedDistrict('');
     setAdministrativeAreaId('');
-    setDistricts([]);
     setCommunes([]);
     setAreaFloodFrequency('');
     setRoadFloodedExperience('');
@@ -717,21 +701,12 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             </label>
             <select
               id="province-select"
-              value={selectedProvince}
-              onChange={(e) => void handleProvinceChange(e.target.value)}
-              disabled={loadingAreas}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-3 text-sm text-slate-900 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:bg-slate-100"
+              value={LOCKED_PROVINCE}
+              disabled
+              aria-readonly="true"
+              className="w-full rounded-xl border border-slate-300 bg-slate-100 px-3 py-3 text-sm font-medium text-slate-700 cursor-not-allowed"
             >
-              <option value="">
-                {loadingAreas
-                  ? t.q1.provinceLoading
-                  : t.q1.provincePlaceholder}
-              </option>
-              {provinces.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
+              <option value={LOCKED_PROVINCE}>{LOCKED_PROVINCE}</option>
             </select>
           </div>
 

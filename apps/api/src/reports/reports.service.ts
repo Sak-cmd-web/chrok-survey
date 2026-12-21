@@ -87,6 +87,12 @@ export class ReportsService {
       );
     }
 
+    if (area.province !== 'Phnom Penh') {
+      throw new BadRequestException(
+        'Flood reporting is currently limited to Phnom Penh',
+      );
+    }
+
     const hasFloodExperience = dto.roadFloodedExperience === 'Yes';
     if (hasFloodExperience && !dto.floodLocation) {
       throw new BadRequestException(

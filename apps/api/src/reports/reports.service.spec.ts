@@ -10,6 +10,7 @@ describe('ReportsService', () => {
 
   function createService(overrides?: {
     areaFound?: boolean;
+    province?: string;
     exactDuplicate?: boolean;
     nearbyDuplicate?: boolean;
   }) {
@@ -30,7 +31,7 @@ describe('ReportsService', () => {
             ? null
             : {
                 id: validAreaId,
-                province: 'Phnom Penh',
+                province: overrides?.province ?? 'Phnom Penh',
                 district: 'Chamkar Mon',
                 commune: 'Tonle Basak',
               },
@@ -99,6 +100,13 @@ describe('ReportsService', () => {
 
   it('rejects unknown administrativeAreaId', async () => {
     const { service } = createService({ areaFound: false });
+    await expect(service.createPublicReport(baseDto)).rejects.toThrow(
+      BadRequestException,
+    );
+  });
+
+  it('rejects administrative areas outside Phnom Penh while province is locked', async () => {
+    const { service } = createService({ province: 'Kandal' });
     await expect(service.createPublicReport(baseDto)).rejects.toThrow(
       BadRequestException,
     );
