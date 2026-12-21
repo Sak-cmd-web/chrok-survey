@@ -1,0 +1,35 @@
+import type { NextConfig } from 'next';
+
+const apiInternalUrl = (
+  process.env.API_INTERNAL_URL || 'http://localhost:4000'
+).replace(/\/$/, '');
+
+const nextConfig: NextConfig = {
+  transpilePackages: ['@plov-chrok/shared'],
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${apiInternalUrl}/api/:path*`,
+      },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'geolocation=(), camera=(), microphone=()',
+          },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

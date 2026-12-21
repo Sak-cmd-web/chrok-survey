@@ -1,0 +1,167 @@
+import { Type } from 'class-transformer';
+import {
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
+import {
+  AREA_FLOOD_FREQUENCY_OPTIONS,
+  CAMBODIA_BOUNDS,
+  FLOOD_DATE_TYPE_OPTIONS,
+  FLOOD_DEPTH_OPTIONS,
+  FLOOD_DURATION_OPTIONS,
+  FLOOD_TIME_PERIOD_OPTIONS,
+  MAX_LOCATION_DESCRIPTION_LENGTH,
+  MAX_ROAD_NAME_LENGTH,
+  ROAD_FLOODED_EXPERIENCE_OPTIONS,
+} from '@plov-chrok/shared';
+import type {
+  AreaFloodFrequency,
+  FloodDateType,
+  FloodDepth,
+  FloodDuration,
+  FloodTimePeriod,
+  RoadFloodedExperience,
+} from '@plov-chrok/shared';
+import { IsValidPastOrPresentDate } from '../../common/validators/is-not-future-date.validator';
+
+export class FloodLocationDto {
+  @Type(() => Number)
+  @IsNumber({}, { message: 'Flood location latitude must be a number' })
+  @Min(CAMBODIA_BOUNDS.minLat, {
+    message: 'Flood location must be within Cambodia',
+  })
+  @Max(CAMBODIA_BOUNDS.maxLat, {
+    message: 'Flood location must be within Cambodia',
+  })
+  latitude!: number;
+
+  @Type(() => Number)
+  @IsNumber({}, { message: 'Flood location longitude must be a number' })
+  @Min(CAMBODIA_BOUNDS.minLng, {
+    message: 'Flood location must be within Cambodia',
+  })
+  @Max(CAMBODIA_BOUNDS.maxLng, {
+    message: 'Flood location must be within Cambodia',
+  })
+  longitude!: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(MAX_ROAD_NAME_LENGTH)
+  roadName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(MAX_LOCATION_DESCRIPTION_LENGTH)
+  locationDescription?: string;
+}
+
+export class DryRoadLocationDto {
+  @Type(() => Number)
+  @IsNumber({}, { message: 'Dry road latitude must be a number' })
+  @Min(CAMBODIA_BOUNDS.minLat, {
+    message: 'Dry road location must be within Cambodia',
+  })
+  @Max(CAMBODIA_BOUNDS.maxLat, {
+    message: 'Dry road location must be within Cambodia',
+  })
+  latitude!: number;
+
+  @Type(() => Number)
+  @IsNumber({}, { message: 'Dry road longitude must be a number' })
+  @Min(CAMBODIA_BOUNDS.minLng, {
+    message: 'Dry road location must be within Cambodia',
+  })
+  @Max(CAMBODIA_BOUNDS.maxLng, {
+    message: 'Dry road location must be within Cambodia',
+  })
+  longitude!: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(MAX_ROAD_NAME_LENGTH)
+  roadName?: string;
+}
+
+export class CreateFloodReportDto {
+  @IsUUID('4', { message: 'Please select a valid Cambodian administrative area' })
+  administrativeAreaId!: string;
+
+  @IsIn(AREA_FLOOD_FREQUENCY_OPTIONS, {
+    message: 'Please select a valid area flood frequency option',
+  })
+  areaFloodFrequency!: AreaFloodFrequency;
+
+  @IsIn(ROAD_FLOODED_EXPERIENCE_OPTIONS, {
+    message: 'Please select Yes, No, or Not sure for road flooding experience',
+  })
+  roadFloodedExperience!: RoadFloodedExperience;
+
+  @ValidateIf(
+    (o: CreateFloodReportDto) =>
+      o.roadFloodedExperience === 'Yes' || o.floodLocation !== undefined,
+  )
+  @ValidateNested()
+  @Type(() => FloodLocationDto)
+  floodLocation?: FloodLocationDto;
+
+  @ValidateIf((o: CreateFloodReportDto) => o.roadFloodedExperience === 'Yes')
+  @IsIn(FLOOD_DATE_TYPE_OPTIONS, {
+    message: 'Please select whether the flood date is exact, estimated, or not sure',
+  })
+  floodDateType?: FloodDateType;
+
+  @ValidateIf(
+    (o: CreateFloodReportDto) =>
+      o.roadFloodedExperience === 'Yes' &&
+      (o.floodDateType === 'exact' || o.floodDateType === 'estimated'),
+  )
+  @IsValidPastOrPresentDate({
+    message: 'Please provide a valid flood date that is not in the future',
+  })
+  floodDate?: string;
+
+  @ValidateIf((o: CreateFloodReportDto) => o.roadFloodedExperience === 'Yes')
+  @IsIn(FLOOD_TIME_PERIOD_OPTIONS, {
+    message: 'Please select a valid flood start time period',
+  })
+  floodTimePeriod?: FloodTimePeriod;
+
+  @ValidateIf((o: CreateFloodReportDto) => o.roadFloodedExperience === 'Yes')
+  @IsIn(FLOOD_DEPTH_OPTIONS, {
+    message: 'Please select a valid flood depth option',
+  })
+  floodDepth?: FloodDepth;
+
+  @ValidateIf((o: CreateFloodReportDto) => o.roadFloodedExperience === 'Yes')
+  @IsIn(FLOOD_DURATION_OPTIONS, {
+    message: 'Please select a valid flood duration option',
+  })
+  floodDuration?: FloodDuration;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DryRoadLocationDto)
+  otherFloodLocation?: DryRoadLocationDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DryRoadLocationDto)
+  dryRoadLocation?: DryRoadLocationDto;
+
+  /**
+   * Anti-spam honeypot field. Automated bots filling all inputs will trip validation.
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(0, { message: 'Invalid submission' })
+  website?: string;
+}

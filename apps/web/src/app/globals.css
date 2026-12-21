@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import 'leaflet/dist/leaflet.css';
+
+html,
+body {
+  background-color: #f4f7fa;
+  color: #0f172a;
+}
+
+[lang='km'] {
+  font-family:
+    var(--font-khmer),
+    'Khmer OS Siemreap',
+    'Khmer OS Content',
+    var(--font-sans),
+    system-ui,
+    sans-serif;
+  line-height: 1.7;
+  font-feature-settings: normal;
+}
+
+[lang='km'] h1,
+[lang='km'] h2 {
+  line-height: 1.45;
+}
+
+.civic-backdrop {
+  background-image:
+    radial-gradient(at 15% 0%, rgba(14, 116, 144, 0.08) 0px, transparent 50%),
+    radial-gradient(at 85% 10%, rgba(56, 189, 248, 0.08) 0px, transparent 45%);
+}
+
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
