@@ -44,6 +44,8 @@ describe('TelegramNotifierService', () => {
         roadName: 'Street 63',
         floodFrequency: 'Every rainy season',
       },
+      appInterest: 'Yes, definitely',
+      appFeedback: 'Super useful <App>',
     });
 
     expect(msg).not.toContain('<script>');
@@ -54,6 +56,8 @@ describe('TelegramNotifierService', () => {
     expect(msg).toContain('Q06 Flood Month:</b> 2026-09, 2026-10');
     expect(msg).toContain('Q10 Other Flooded Road:');
     expect(msg).toContain('Other Road Flood Frequency:</b> Every rainy season');
+    expect(msg).toContain('App Interest:</b> Yes, definitely');
+    expect(msg).toContain('App Feedback:</b> Super useful &lt;App&gt;');
   });
 
   it('skips sending when TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is missing', async () => {

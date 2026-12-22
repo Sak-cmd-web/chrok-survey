@@ -1,5 +1,6 @@
 import type {
   AgeGroup,
+  AppInterest,
   AreaFloodFrequency,
   FloodDepth,
   FloodDuration,
@@ -122,6 +123,14 @@ export interface Translations {
     roadNameLabel: string;
     roadNamePlaceholder: string;
   };
+  qApp: {
+    category: string;
+    title: string;
+    subtitle: string;
+    options: Record<AppInterest, string>;
+    commentLabel: string;
+    commentPlaceholder: string;
+  };
   map: {
     loading: string;
     searchPlaceholder: string;
@@ -157,6 +166,7 @@ export interface Translations {
     q9Choice: string;
     q9Confirm: string;
     q9RoadFrequency: string;
+    qApp: string;
     generic: string;
   };
   footer: {
@@ -273,7 +283,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       descriptionPlaceholder: 'e.g., In front of the market or bridge',
       observedTitle: 'Which road or street have you once seen flooded?',
       observedSubtitle:
-        'Pin a road or street you once saw flooded on the map, or skip.',
+        'Optional — tap below to pin a road you once saw flooded on the map, or leave unselected.',
       observedProvideOption: 'Pin a road I once saw flooded',
       observedSkipOption: 'No, I have not seen any — Skip',
       observedMapInstruction:
@@ -359,6 +369,23 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       roadNameLabel: 'Other flooded road name (optional)',
       roadNamePlaceholder: 'e.g., Street 63 or National Road 2',
     },
+    qApp: {
+      category: 'App Feedback',
+      title:
+        'How do you feel about a flood report app? Would you use it to track flooded roads if it existed?',
+      subtitle:
+        'Let us know if a real-time community flood map would help you avoid flooded streets.',
+      options: {
+        'Yes, definitely': 'Yes, definitely',
+        'Probably yes': 'Probably yes',
+        'Not sure': 'Not sure',
+        'Probably not': 'Probably not',
+        No: 'No',
+      },
+      commentLabel: 'Share your thoughts about a flood tracking app (optional)',
+      commentPlaceholder:
+        'e.g., Useful during heavy rain so I can take a dry route',
+    },
     map: {
       loading: 'Loading interactive map of Cambodia...',
       searchPlaceholder: 'Search street, market, or area in Cambodia...',
@@ -405,6 +432,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         'Question 10: Please click "Confirm other flooded road" below the map, or choose "Skip — No other road".',
       q9RoadFrequency:
         'Question 10: Please select how often the other pinned road floods.',
+      qApp: 'Please select whether you would use a flood report app.',
       generic: 'Please check your answers and try again.',
     },
     footer: {
@@ -520,7 +548,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       descriptionPlaceholder: 'ឧ. នៅមុខផ្សារ ឬក្បែរស្ពាន',
       observedTitle: 'តើផ្លូវ ឬវិថីមួយណាដែលអ្នកធ្លាប់បានឃើញលិចទឹក?',
       observedSubtitle:
-        'កំណត់ទីតាំងផ្លូវដែលអ្នកធ្លាប់ឃើញលិចទឹកនៅលើផែនទី ឬរំលង។',
+        'មិនបង្ខំ — ចុចខាងក្រោមដើម្បីកំណត់ផ្លូវដែលអ្នកធ្លាប់ឃើញលិចទឹកនៅលើផែនទី ឬមិនបាច់ជ្រើសរើស។',
       observedProvideOption: 'កំណត់ផ្លូវដែលខ្ញុំធ្លាប់ឃើញលិចទឹក',
       observedSkipOption: 'ទេ ខ្ញុំមិនធ្លាប់ឃើញទេ — រំលង',
       observedMapInstruction:
@@ -605,6 +633,22 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       roadNameLabel: 'ឈ្មោះផ្លូវលិចទឹកផ្សេងទៀត (បើមាន)',
       roadNamePlaceholder: 'ឧ. ផ្លូវ ៦៣ ឬផ្លូវជាតិលេខ ២',
     },
+    qApp: {
+      category: 'មតិយោបល់លើកម្មវិធី',
+      title:
+        'តើអ្នកយល់យ៉ាងណាចំពោះកម្មវិធីរាយការណ៍ទឹកលិច? តើអ្នកនឹងប្រើវាដើម្បីតាមដានផ្លូវលិចទឹកដែរឬទេ ប្រសិនបើមាន?',
+      subtitle:
+        'ប្រាប់យើងថាតើផែនទីតាមដានផ្លូវលិចទឹកក្នុងសហគមន៍អាចជួយការធ្វើដំណើររបស់អ្នកដែរឬទេ។',
+      options: {
+        'Yes, definitely': 'បាទ/ចាស ប្រាកដជាប្រើ',
+        'Probably yes': 'ប្រហែលជាប្រើ',
+        'Not sure': 'មិនប្រាកដ',
+        'Probably not': 'ប្រហែលជាមិនប្រើ',
+        No: 'ទេ មិនប្រើទេ',
+      },
+      commentLabel: 'ចែករំលែកមតិយោបល់បន្ថែមរបស់អ្នក (បើមាន)',
+      commentPlaceholder: 'ឧ. មានប្រយោជន៍ពេលភ្លៀងធ្លាក់ ដើម្បីងាយរកផ្លូវស្ងួត',
+    },
     map: {
       loading: 'កំពុងផ្ទុកផែនទីកម្ពុជា...',
       searchPlaceholder: 'ស្វែងរកផ្លូវ ផ្សារ ឬតំបន់នៅកម្ពុជា...',
@@ -651,6 +695,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         'សំណួរទី ១០៖ សូមចុច "បញ្ជាក់ទីតាំងផ្លូវលិចទឹកមួយទៀត" ឬជ្រើសរើស "រំលង — មិនមានទេ"។',
       q9RoadFrequency:
         'សំណួរទី ១០៖ សូមជ្រើសរើសថាតើផ្លូវលិចទឹកផ្សេងទៀតនេះលិចទឹកញឹកញាប់ប៉ុណ្ណា។',
+      qApp: 'សូមជ្រើសរើសថាតើអ្នកនឹងប្រើកម្មវិធីរាយការណ៍ទឹកលិចដែរឬទេ។',
       generic: 'សូមពិនិត្យចម្លើយរបស់អ្នក ហើយព្យាយាមម្តងទៀត។',
     },
     footer: {

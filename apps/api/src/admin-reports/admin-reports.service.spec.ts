@@ -38,7 +38,12 @@ describe('AdminReportsService.getStats', () => {
       // 10. monthRows
       .mockResolvedValueOnce([{ month: 10, count: 4n }])
       // 11. dailyRows
-      .mockResolvedValueOnce([]);
+      .mockResolvedValueOnce([])
+      // 12. appInterestRows
+      .mockResolvedValueOnce([
+        { label: 'Yes, definitely', count: 4n },
+        { label: null, count: 2n },
+      ]);
 
     const prismaMock = {
       floodReport: {
@@ -83,5 +88,9 @@ describe('AdminReportsService.getStats', () => {
       count: 4,
     });
     expect(stats.submissionsLast14Days).toHaveLength(14);
+    expect(stats.byAppInterest).toEqual([
+      { label: 'Yes, definitely', count: 4 },
+      { label: 'Not recorded', count: 2 },
+    ]);
   });
 });

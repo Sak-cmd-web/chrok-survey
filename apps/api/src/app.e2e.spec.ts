@@ -44,6 +44,8 @@ describe('API Security & Integration (mocked DB)', () => {
       floodTimePeriod: 'Evening',
       floodDepth: 'Knee level',
       floodDuration: '1–3 hours',
+      appInterest: 'Yes, definitely',
+      appFeedback: null,
       submittedAt: new Date('2026-12-20T10:00:00.000Z'),
       verificationStatus: 'Pending',
       adminNotes: null,
@@ -161,6 +163,7 @@ describe('API Security & Integration (mocked DB)', () => {
         floodTimePeriod: 'Morning',
         floodDepth: 'Knee level',
         floodDuration: '1–3 hours',
+        appInterest: 'Yes, definitely',
       })
       .expect(400);
 
@@ -171,6 +174,7 @@ describe('API Security & Integration (mocked DB)', () => {
         administrativeAreaId: validAreaId,
         areaFloodFrequency: 'Rarely',
         roadFloodedExperience: 'No',
+        appInterest: 'Not sure',
         verificationStatus: 'Verified', // non-whitelisted field must be rejected
       })
       .expect(400);
@@ -195,6 +199,7 @@ describe('API Security & Integration (mocked DB)', () => {
         floodTimePeriod: 'Evening',
         floodDepth: 'Knee level',
         floodDuration: '1–3 hours',
+        appInterest: 'Yes, definitely',
       })
       .expect(201);
 

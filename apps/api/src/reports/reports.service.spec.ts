@@ -89,6 +89,7 @@ describe('ReportsService', () => {
     floodTimePeriod: 'Evening',
     floodDepth: 'Knee level',
     floodDuration: '1–3 hours',
+    appInterest: 'Yes, definitely',
   };
 
   it('rejects submissions when honeypot field is populated', async () => {
@@ -155,6 +156,8 @@ describe('ReportsService', () => {
       floodDateType: 'estimated',
       floodMonths: ['2026-09', '2026-10'],
       floodTimePeriod: 'Afternoon',
+      appInterest: 'Probably yes',
+      appFeedback: 'Helpful for rainy season',
     });
 
     expect(result.verificationStatus).toBe('Pending');
@@ -165,6 +168,8 @@ describe('ReportsService', () => {
           floodDateType: 'estimated',
           floodMonths: ['2026-09', '2026-10'],
           floodTimePeriod: 'Afternoon',
+          appInterest: 'Probably yes',
+          appFeedback: 'Helpful for rainy season',
         }),
       }),
     );

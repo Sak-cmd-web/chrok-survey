@@ -6,6 +6,7 @@ import {
 import { Prisma } from '@prisma/client';
 import {
   AGE_GROUP_OPTIONS,
+  APP_INTEREST_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   AdminStatsDto,
   FLOOD_DEPTH_OPTIONS,
@@ -13,6 +14,7 @@ import {
   FLOOD_TIME_PERIOD_OPTIONS,
   FloodReportDto,
   MAX_ADMIN_NOTES_LENGTH,
+  MAX_APP_FEEDBACK_LENGTH,
   MAX_LOCATION_DESCRIPTION_LENGTH,
   MAX_ROAD_NAME_LENGTH,
   PaginatedReportsResponse,
@@ -21,6 +23,7 @@ import {
 } from '@plov-chrok/shared';
 import type {
   AgeGroup,
+  AppInterest,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
@@ -120,6 +123,8 @@ export class AdminReportsService {
           }
         : null,
       dryRoadLocation: report.dryRoadLocation,
+      appInterest: (report.appInterest as AppInterest | null) ?? null,
+      appFeedback: report.appFeedback ?? null,
     };
   }
 
@@ -305,6 +310,7 @@ export class AdminReportsService {
       timePeriodRows,
       monthRows,
       dailyRows,
+      appInterestRows,
     ] = await Promise.all([
       this.prisma.floodReport.count(),
       this.prisma.floodReport.count({ where: { verificationStatus: 'Pending' } }),
@@ -407,6 +413,11 @@ export class AdminReportsService {
         GROUP BY 1
         ORDER BY 1 ASC
       `,
+      this.prisma.$queryRaw<Array<{ label: string | null; count: bigint }>>`
+        SELECT "app_interest" AS label, COUNT(*) AS count
+        FROM "flood_reports"
+        GROUP BY "app_interest"
+      `,
     ]);
 
     const monthCountMap = new Map<number, number>(
@@ -483,6 +494,11 @@ export class AdminReportsService {
       ),
       byFloodMonth,
       submissionsLast14Days,
+      byAppInterest: this.orderBreakdown(
+        APP_INTEREST_OPTIONS,
+        appInterestRows,
+        'Not recorded',
+      ),
     };
   }
 
@@ -602,6 +618,15 @@ export class AdminReportsService {
         data.adminNotes = sanitizeTextInput(
           dto.adminNotes,
           MAX_ADMIN_NOTES_LENGTH,
+        );
+      }
+      if (dto.appInterest !== undefined) {
+        data.appInterest = dto.appInterest;
+      }
+      if (dto.appFeedback !== undefined) {
+        data.appFeedback = sanitizeTextInput(
+          dto.appFeedback,
+          MAX_APP_FEEDBACK_LENGTH,
         );
       }
       if (dto.verificationStatus !== undefined) {
@@ -738,6 +763,8 @@ export class AdminReportsService {
       'dry_road_latitude',
       'dry_road_longitude',
       'dry_road_name',
+      'app_interest',
+      'app_feedback',
       'reviewed_at',
       'admin_notes',
     ];
@@ -778,6 +805,8 @@ export class AdminReportsService {
       row.dryRoadLocation?.latitude ?? '',
       row.dryRoadLocation?.longitude ?? '',
       row.dryRoadLocation?.roadName ?? '',
+      row.appInterest ?? '',
+      row.appFeedback ?? '',
       row.reviewedAt ? row.reviewedAt.toISOString() : '',
       row.adminNotes ?? '',
     ]);
@@ -818,6 +847,8 @@ export class AdminReportsService {
             roadName: report.floodLocation.roadName,
             locationDescription: report.floodLocation.locationDescription,
             floodFrequency: report.floodLocation.floodFrequency,
+            appInterest: report.appInterest,
+            appFeedback: report.appFeedback,
             submittedAt: report.submittedAt,
           },
         });

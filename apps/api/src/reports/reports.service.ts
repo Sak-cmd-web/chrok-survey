@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
+  MAX_APP_FEEDBACK_LENGTH,
   MAX_LOCATION_DESCRIPTION_LENGTH,
   MAX_ROAD_NAME_LENGTH,
   roadFloodedExperienceToBoolean,
@@ -57,6 +58,8 @@ export class ReportsService {
       dryLng: dto.dryRoadLocation
         ? Number(dto.dryRoadLocation.longitude.toFixed(4))
         : null,
+      appInterest: dto.appInterest,
+      appFeedback: dto.appFeedback ?? null,
     });
 
     return crypto.createHmac('sha256', secret).update(normalized).digest('hex');
@@ -180,6 +183,11 @@ export class ReportsService {
       ? new Date(`${effectiveFloodDate}T00:00:00.000Z`)
       : null;
 
+    const sanitizedAppFeedback = sanitizeTextInput(
+      dto.appFeedback,
+      MAX_APP_FEEDBACK_LENGTH,
+    );
+
     const created = await this.prisma.$transaction(async (tx) => {
       const report = await tx.floodReport.create({
         data: {
@@ -195,6 +203,8 @@ export class ReportsService {
           floodTimePeriod: hasTimingInfo ? dto.floodTimePeriod ?? null : null,
           floodDepth: hasFloodExperience ? dto.floodDepth ?? null : null,
           floodDuration: hasFloodExperience ? dto.floodDuration ?? null : null,
+          appInterest: dto.appInterest,
+          appFeedback: sanitizedAppFeedback,
           verificationStatus: 'Pending',
           submissionFingerprint: fingerprint,
         },
@@ -332,6 +342,8 @@ export class ReportsService {
             floodFrequency: dto.otherFloodLocation.floodFrequency,
           }
         : null,
+      appInterest: dto.appInterest,
+      appFeedback: sanitizedAppFeedback,
     });
 
     return {

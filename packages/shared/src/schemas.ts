@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   AGE_GROUP_OPTIONS,
+  APP_INTEREST_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   CAMBODIA_BOUNDS,
   FLOOD_DATE_TYPE_OPTIONS,
@@ -8,6 +9,7 @@ import {
   FLOOD_DURATION_OPTIONS,
   FLOOD_TIME_PERIOD_OPTIONS,
   MAX_ADMIN_NOTES_LENGTH,
+  MAX_APP_FEEDBACK_LENGTH,
   MAX_LOCATION_DESCRIPTION_LENGTH,
   MAX_ROAD_NAME_LENGTH,
   ROAD_FLOODED_EXPERIENCE_OPTIONS,
@@ -102,6 +104,12 @@ export const publicFloodReportSchema = z
     floodDuration: z.enum(FLOOD_DURATION_OPTIONS).optional(),
     otherFloodLocation: otherFloodLocationInputSchema.optional(),
     dryRoadLocation: dryRoadLocationInputSchema.optional(),
+    appInterest: z.enum(APP_INTEREST_OPTIONS, {
+      errorMap: () => ({
+        message: 'Please tell us whether you would use a flood report app',
+      }),
+    }),
+    appFeedback: optionalTrimmedText(MAX_APP_FEEDBACK_LENGTH),
     // Honeypot anti-spam field (must remain empty)
     website: z.string().max(0).optional(),
   })
@@ -194,6 +202,8 @@ export const adminUpdateReportSchema = z.object({
   adminNotes: z.string().trim().max(MAX_ADMIN_NOTES_LENGTH).nullable().optional(),
   floodLocation: floodLocationInputSchema.nullable().optional(),
   dryRoadLocation: dryRoadLocationInputSchema.nullable().optional(),
+  appInterest: z.enum(APP_INTEREST_OPTIONS).nullable().optional(),
+  appFeedback: z.string().trim().max(MAX_APP_FEEDBACK_LENGTH).nullable().optional(),
 });
 
 export type AdminUpdateReportInput = z.infer<typeof adminUpdateReportSchema>;

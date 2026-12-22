@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type {
   AgeGroup,
+  AppInterest,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
@@ -41,6 +42,8 @@ export interface NewReportNotificationPayload {
     roadName: string | null;
     floodFrequency?: RoadFloodFrequency | null;
   } | null;
+  appInterest?: AppInterest | null;
+  appFeedback?: string | null;
 }
 
 function escapeTelegramHtml(value: string): string {
@@ -151,6 +154,17 @@ export class TelegramNotifierService {
           );
         }
       }
+    }
+
+    if (payload.appInterest) {
+      lines.push(
+        `<b>App Interest:</b> ${escapeTelegramHtml(payload.appInterest)}`,
+      );
+    }
+    if (payload.appFeedback) {
+      lines.push(
+        `<b>App Feedback:</b> ${escapeTelegramHtml(payload.appFeedback)}`,
+      );
     }
 
     const adminUrl =

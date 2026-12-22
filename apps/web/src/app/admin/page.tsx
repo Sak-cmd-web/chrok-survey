@@ -793,7 +793,7 @@ export default function AdminDashboardPage() {
                               <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
                                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                                   <span className="font-bold text-slate-900">
-                                    Full Form Answers (Q01–Q10)
+                                    Full Form Answers (Q01–Q11)
                                   </span>
                                   <span className="font-mono text-[11px] text-slate-500">
                                     ID: {report.id}
@@ -930,6 +930,19 @@ export default function AdminDashboardPage() {
                                         'Skipped / None'
                                       )}
                                     </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-500 font-medium">
+                                      Flood App Interest
+                                    </div>
+                                    <div className="text-slate-900 font-semibold mt-0.5">
+                                      {report.appInterest ?? '—'}
+                                    </div>
+                                    {report.appFeedback && (
+                                      <div className="text-slate-600 mt-0.5">
+                                        {report.appFeedback}
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
                                 {report.adminNotes && (

@@ -8,6 +8,7 @@ import {
   Clock,
   Droplets,
   MapPin,
+  MessageSquare,
   Repeat,
   TrendingUp,
   Users,
@@ -390,41 +391,52 @@ export function AdminAnalyticsSection({
         />
       </div>
 
-      {/* Row 4: Top Hotspot Districts (alongside Province breakdown in map row) */}
-      {stats.byDistrict.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-900">
-              Top Reported Districts / Khans
-            </h3>
-            <span className="text-[11px] text-slate-500">
-              Click a district&apos;s province badge to filter
-            </span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {stats.byDistrict.map((row) => (
-              <button
-                key={`${row.province}-${row.district}`}
-                type="button"
-                onClick={() => onFilterByProvince(row.province)}
-                className="text-left rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 px-3.5 py-2.5 transition-colors flex items-center justify-between gap-2"
-              >
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-slate-900 truncate">
-                    {row.district}
+      {/* App Interest Survey */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <BreakdownCard
+          title="Flood Report App Interest"
+          subtitle="Would respondents use a live flood-tracking app?"
+          icon={<MessageSquare className="w-4 h-4 text-emerald-600" />}
+          items={stats.byAppInterest}
+          barColorClass="bg-emerald-600"
+        />
+
+        {/* Top Hotspot Districts */}
+        {stats.byDistrict.length > 0 && (
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-slate-900">
+                Top Reported Districts / Khans
+              </h3>
+              <span className="text-[11px] text-slate-500">
+                Click a district&apos;s province badge to filter
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {stats.byDistrict.map((row) => (
+                <button
+                  key={`${row.province}-${row.district}`}
+                  type="button"
+                  onClick={() => onFilterByProvince(row.province)}
+                  className="text-left rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 px-3.5 py-2.5 transition-colors flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      {row.district}
+                    </div>
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {row.province}
+                    </div>
                   </div>
-                  <div className="text-[11px] text-slate-500 truncate">
-                    {row.province}
-                  </div>
-                </div>
-                <span className="rounded-lg bg-white border border-slate-200 px-2 py-0.5 text-xs font-bold text-brand-700 shrink-0 tabular-nums">
-                  {row.count}
-                </span>
-              </button>
-            ))}
+                  <span className="rounded-lg bg-white border border-slate-200 px-2 py-0.5 text-xs font-bold text-brand-700 shrink-0 tabular-nums">
+                    {row.count}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

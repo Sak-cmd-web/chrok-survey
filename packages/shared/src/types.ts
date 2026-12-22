@@ -1,6 +1,7 @@
 import type {
   AdminRole,
   AgeGroup,
+  AppInterest,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
@@ -62,6 +63,8 @@ export interface FloodReportDto {
   floodLocation: FloodLocationDto | null;
   otherFloodLocation?: OtherFloodLocationDto | null;
   dryRoadLocation: DryRoadLocationDto | null;
+  appInterest: AppInterest | null;
+  appFeedback: string | null;
 }
 
 export interface AdminUserDto {
@@ -96,6 +99,7 @@ export interface AdminStatsDto {
   byFloodTimePeriod: StatBreakdownItem[];
   byFloodMonth: Array<{ month: number; label: string; count: number }>;
   submissionsLast14Days: Array<{ date: string; count: number }>;
+  byAppInterest: StatBreakdownItem[];
 }
 
 export interface PaginatedReportsResponse {

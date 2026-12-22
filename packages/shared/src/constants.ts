@@ -98,11 +98,22 @@ export const VERIFICATION_STATUS_OPTIONS = [
 
 export type VerificationStatus = (typeof VERIFICATION_STATUS_OPTIONS)[number];
 
+export const APP_INTEREST_OPTIONS = [
+  'Yes, definitely',
+  'Probably yes',
+  'Not sure',
+  'Probably not',
+  'No',
+] as const;
+
+export type AppInterest = (typeof APP_INTEREST_OPTIONS)[number];
+
 export const ADMIN_ROLE_OPTIONS = ['ADMIN', 'SUPER_ADMIN'] as const;
 export type AdminRole = (typeof ADMIN_ROLE_OPTIONS)[number];
 
 export const MAX_ROAD_NAME_LENGTH = 160;
 export const MAX_LOCATION_DESCRIPTION_LENGTH = 500;
+export const MAX_APP_FEEDBACK_LENGTH = 500;
 export const MAX_ADMIN_NOTES_LENGTH = 1000;
 
 /**

@@ -32,6 +32,8 @@ model FloodReport {
   floodTimePeriod       String?             @map("flood_time_period") @db.VarChar(32)
   floodDepth            String?             @map("flood_depth") @db.VarChar(64)
   floodDuration         String?             @map("flood_duration") @db.VarChar(64)
+  appInterest           String?             @map("app_interest") @db.VarChar(32)
+  appFeedback           String?             @map("app_feedback") @db.VarChar(500)
   submittedAt           DateTime            @default(now()) @map("submitted_at") @db.Timestamptz(6)
   verificationStatus    String              @default("Pending") @map("verification_status") @db.VarChar(24)
   adminNotes            String?             @map("admin_notes") @db.VarChar(1000)

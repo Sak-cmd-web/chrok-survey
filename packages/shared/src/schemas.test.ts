@@ -11,6 +11,7 @@ describe('publicFloodReportSchema', () => {
       administrativeAreaId: validAreaId,
       areaFloodFrequency: 'Rarely',
       roadFloodedExperience: 'No',
+      appInterest: 'Yes, definitely',
     });
     assert.equal(parsed.success, true);
   });
@@ -27,6 +28,8 @@ describe('publicFloodReportSchema', () => {
         roadName: 'Street 63',
         floodFrequency: 'Every year',
       },
+      appInterest: 'Probably yes',
+      appFeedback: 'Would help me pick dry roads',
     });
     assert.equal(parsed.success, true);
   });
@@ -52,6 +55,7 @@ describe('publicFloodReportSchema', () => {
       floodTimePeriod: 'Morning',
       floodDepth: 'Knee level',
       floodDuration: '1–3 hours',
+      appInterest: 'Not sure',
     });
     assert.equal(missingPinFreq.success, false);
   });
@@ -62,6 +66,7 @@ describe('publicFloodReportSchema', () => {
       administrativeAreaId: validAreaId,
       areaFloodFrequency: 'Often',
       roadFloodedExperience: 'Yes',
+      appInterest: 'Yes, definitely',
     });
     assert.equal(parsed.success, false);
   });
@@ -77,6 +82,7 @@ describe('publicFloodReportSchema', () => {
       floodTimePeriod: 'Morning',
       floodDepth: 'Knee level',
       floodDuration: '1–3 hours',
+      appInterest: 'Yes, definitely',
     });
     assert.equal(parsed.success, false);
   });
@@ -105,6 +111,8 @@ describe('publicFloodReportSchema', () => {
         roadName: 'Monivong Blvd',
         floodFrequency: 'Every year',
       },
+      appInterest: 'Yes, definitely',
+      appFeedback: 'Great idea for rainy season commuters',
     });
     assert.equal(parsed.success, true);
   });

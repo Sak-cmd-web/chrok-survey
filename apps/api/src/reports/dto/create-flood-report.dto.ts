@@ -17,12 +17,14 @@ import {
 } from 'class-validator';
 import {
   AGE_GROUP_OPTIONS,
+  APP_INTEREST_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   CAMBODIA_BOUNDS,
   FLOOD_DATE_TYPE_OPTIONS,
   FLOOD_DEPTH_OPTIONS,
   FLOOD_DURATION_OPTIONS,
   FLOOD_TIME_PERIOD_OPTIONS,
+  MAX_APP_FEEDBACK_LENGTH,
   MAX_LOCATION_DESCRIPTION_LENGTH,
   MAX_ROAD_NAME_LENGTH,
   ROAD_FLOODED_EXPERIENCE_OPTIONS,
@@ -30,6 +32,7 @@ import {
 } from '@plov-chrok/shared';
 import type {
   AgeGroup,
+  AppInterest,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
@@ -217,6 +220,16 @@ export class CreateFloodReportDto {
   @ValidateNested()
   @Type(() => DryRoadLocationDto)
   dryRoadLocation?: DryRoadLocationDto;
+
+  @IsIn(APP_INTEREST_OPTIONS, {
+    message: 'Please select whether you would use a flood report app',
+  })
+  appInterest!: AppInterest;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(MAX_APP_FEEDBACK_LENGTH)
+  appFeedback?: string;
 
   /**
    * Anti-spam honeypot field. Automated bots filling all inputs will trip validation.

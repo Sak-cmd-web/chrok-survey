@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import {
   AGE_GROUP_OPTIONS,
+  APP_INTEREST_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   FLOOD_DATE_TYPE_OPTIONS,
   FLOOD_DEPTH_OPTIONS,
@@ -16,6 +17,7 @@ import {
 } from '@plov-chrok/shared';
 import type {
   AgeGroup,
+  AppInterest,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
@@ -96,6 +98,10 @@ export function ReportEditModal({
   const [dryRoadName, setDryRoadName] = useState(
     report.dryRoadLocation?.roadName ?? '',
   );
+  const [appInterest, setAppInterest] = useState<AppInterest | ''>(
+    report.appInterest ?? '',
+  );
+  const [appFeedback, setAppFeedback] = useState(report.appFeedback ?? '');
   const [adminNotes, setAdminNotes] = useState(report.adminNotes ?? '');
 
   const [error, setError] = useState<string | null>(null);
@@ -147,6 +153,8 @@ export function ReportEditModal({
             roadName: dryRoadName.trim() || undefined,
           }
         : null,
+      appInterest: appInterest || null,
+      appFeedback: appFeedback.trim() || null,
     };
 
     const parsed = adminUpdateReportSchema.safeParse(payload);
@@ -515,6 +523,44 @@ export function ReportEditModal({
                   type="text"
                   value={dryRoadName}
                   onChange={(e) => setDryRoadName(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-200 pt-4 space-y-3">
+            <h3 className="font-semibold text-slate-900">
+              Flood Report App Feedback
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs text-slate-600 mb-1">
+                  Would use app?
+                </label>
+                <select
+                  value={appInterest}
+                  onChange={(e) =>
+                    setAppInterest(e.target.value as AppInterest | '')
+                  }
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                >
+                  <option value="">(None)</option>
+                  {APP_INTEREST_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-slate-600 mb-1">
+                  Comment
+                </label>
+                <input
+                  type="text"
+                  value={appFeedback}
+                  onChange={(e) => setAppFeedback(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>

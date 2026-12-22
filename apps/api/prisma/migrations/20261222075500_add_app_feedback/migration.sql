@@ -1,0 +1,3 @@
+ALTER TABLE "flood_reports"
+ADD COLUMN IF NOT EXISTS "app_interest" VARCHAR(32),
+ADD COLUMN IF NOT EXISTS "app_feedback" VARCHAR(500);

@@ -13,17 +13,20 @@ import {
 } from 'class-validator';
 import {
   AGE_GROUP_OPTIONS,
+  APP_INTEREST_OPTIONS,
   AREA_FLOOD_FREQUENCY_OPTIONS,
   FLOOD_DATE_TYPE_OPTIONS,
   FLOOD_DEPTH_OPTIONS,
   FLOOD_DURATION_OPTIONS,
   FLOOD_TIME_PERIOD_OPTIONS,
   MAX_ADMIN_NOTES_LENGTH,
+  MAX_APP_FEEDBACK_LENGTH,
   ROAD_FLOODED_EXPERIENCE_OPTIONS,
   VERIFICATION_STATUS_OPTIONS,
 } from '@plov-chrok/shared';
 import type {
   AgeGroup,
+  AppInterest,
   AreaFloodFrequency,
   FloodDateType,
   FloodDepth,
@@ -109,4 +112,15 @@ export class AdminUpdateReportDto {
   @ValidateNested()
   @Type(() => DryRoadLocationDto)
   dryRoadLocation?: DryRoadLocationDto | null;
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsIn(APP_INTEREST_OPTIONS)
+  appInterest?: AppInterest | null;
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(MAX_APP_FEEDBACK_LENGTH)
+  appFeedback?: string | null;
 }
