@@ -11,7 +11,18 @@ describe('AdminReportsService.getStats', () => {
       .mockResolvedValueOnce([
         { province: 'Phnom Penh', district: 'Chamkar Mon', count: 3n },
       ])
-      // 3. ageRows (out of order + null)
+      // 3. commuteByDistrict
+      .mockResolvedValueOnce([
+        {
+          province: 'Phnom Penh',
+          district: 'Chamkar Mon',
+          yes_count: 2n,
+          no_count: 1n,
+          not_sure_count: 0n,
+          total_count: 3n,
+        },
+      ])
+      // 4. ageRows (out of order + null)
       .mockResolvedValueOnce([
         { label: '26–35', count: 2n },
         { label: null, count: 1n },
@@ -76,6 +87,16 @@ describe('AdminReportsService.getStats', () => {
     expect(stats.byCommuteExperience).toEqual([
       { label: 'Yes', count: 4 },
       { label: 'No', count: 2 },
+    ]);
+    expect(stats.commuteByDistrict).toEqual([
+      {
+        province: 'Phnom Penh',
+        district: 'Chamkar Mon',
+        yesCount: 2,
+        noCount: 1,
+        notSureCount: 0,
+        totalCount: 3,
+      },
     ]);
     expect(stats.byRoadFloodFrequency).toEqual([
       { label: 'Every rainy season', count: 2 },

@@ -79,6 +79,15 @@ export interface StatBreakdownItem {
   count: number;
 }
 
+export interface DistrictCommuteBreakdownItem {
+  province: string;
+  district: string;
+  yesCount: number;
+  noCount: number;
+  notSureCount: number;
+  totalCount: number;
+}
+
 export interface AdminStatsDto {
   total: number;
   pending: number;
@@ -90,6 +99,7 @@ export interface AdminStatsDto {
   withDryRoadLocation: number;
   byProvince: Array<{ province: string; count: number }>;
   byDistrict: Array<{ province: string; district: string; count: number }>;
+  commuteByDistrict: DistrictCommuteBreakdownItem[];
   byAgeGroup: StatBreakdownItem[];
   byAreaFloodFrequency: StatBreakdownItem[];
   byCommuteExperience: StatBreakdownItem[];

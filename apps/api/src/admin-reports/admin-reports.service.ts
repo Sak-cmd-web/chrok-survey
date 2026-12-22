@@ -301,6 +301,7 @@ export class AdminReportsService {
       withDryRoadLocation,
       provinceRows,
       districtRows,
+      commuteByDistrictRows,
       ageRows,
       areaFreqRows,
       commuteRows,
@@ -339,6 +340,29 @@ export class AdminReportsService {
         GROUP BY aa.province, aa.district
         ORDER BY count DESC, aa.district ASC
         LIMIT 8
+      `,
+      this.prisma.$queryRaw<
+        Array<{
+          province: string;
+          district: string;
+          yes_count: bigint;
+          no_count: bigint;
+          not_sure_count: bigint;
+          total_count: bigint;
+        }>
+      >`
+        SELECT
+          aa.province,
+          aa.district,
+          COUNT(fr.id) FILTER (WHERE fr."road_flooded_before" IS TRUE) AS yes_count,
+          COUNT(fr.id) FILTER (WHERE fr."road_flooded_before" IS FALSE) AS no_count,
+          COUNT(fr.id) FILTER (WHERE fr."road_flooded_before" IS NULL AND fr.id IS NOT NULL) AS not_sure_count,
+          COUNT(fr.id) AS total_count
+        FROM "administrative_areas" aa
+        LEFT JOIN "flood_reports" fr ON fr.administrative_area_id = aa.id
+        WHERE aa.province = 'Phnom Penh' OR fr.id IS NOT NULL
+        GROUP BY aa.province, aa.district
+        ORDER BY total_count DESC, aa.district ASC
       `,
       this.prisma.$queryRaw<Array<{ label: string | null; count: bigint }>>`
         SELECT "age_group" AS label, COUNT(*) AS count
@@ -465,6 +489,14 @@ export class AdminReportsService {
         province: row.province,
         district: row.district,
         count: Number(row.count),
+      })),
+      commuteByDistrict: commuteByDistrictRows.map((row) => ({
+        province: row.province,
+        district: row.district,
+        yesCount: Number(row.yes_count),
+        noCount: Number(row.no_count),
+        notSureCount: Number(row.not_sure_count),
+        totalCount: Number(row.total_count),
       })),
       byAgeGroup: this.orderBreakdown(
         AGE_GROUP_OPTIONS,
