@@ -75,18 +75,17 @@ export function PublicHomeClient() {
   return (
     <div lang={locale} className="min-h-screen flex flex-col civic-backdrop">
       {/* Expressive Civic Top Banner */}
-      <header className="relative overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-sky-900 text-white shadow-md">
+      <header className="relative z-20 bg-gradient-to-br from-brand-900 via-brand-800 to-sky-900 text-white shadow-md">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sky-400/15 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-16 bottom-0 h-48 w-48 rounded-full bg-teal-300/10 blur-2xl"
-        />
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sky-400/15 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 bottom-0 h-48 w-48 rounded-full bg-teal-300/10 blur-2xl" />
+        </div>
 
         <div className="relative mx-auto max-w-3xl px-4 sm:px-6 pt-5 pb-9 sm:pb-11 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="relative z-20 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center">
               <PlovChrokLogo size={52} tone="white" />
             </div>
@@ -137,33 +136,53 @@ export function PublicHomeClient() {
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-sky-400/15 px-3 py-1 text-xs font-medium text-sky-100">
-              <Droplets className="w-3.5 h-3.5 text-sky-300" />
-              {t.heroBadge}
+          <div className="relative">
+            <div className="relative z-10 space-y-3 sm:pr-52 md:pr-60">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-sky-400/15 px-3 py-1 text-xs font-medium text-sky-100">
+                <Droplets className="w-3.5 h-3.5 text-sky-300" />
+                {t.heroBadge}
+              </div>
+
+              <h1
+                className={`text-2xl sm:text-4xl font-extrabold tracking-tight text-white ${
+                  locale === 'km' ? 'leading-snug' : 'leading-tight'
+                }`}
+              >
+                {t.heroTitle}
+              </h1>
+
+              <p className="text-sm sm:text-base text-sky-100/90 leading-relaxed max-w-2xl">
+                {t.heroDescription}
+              </p>
+
+              <div className="pt-1 flex items-center gap-2 text-xs text-emerald-200">
+                <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-300" />
+                <span>{t.privacyLine}</span>
+              </div>
             </div>
 
-            <h1
-              className={`text-2xl sm:text-4xl font-extrabold tracking-tight text-white ${
-                locale === 'km' ? 'leading-snug' : 'leading-tight'
-              }`}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -right-2 -bottom-9 sm:-right-2 sm:-bottom-12 md:-bottom-14 w-36 sm:w-52 md:w-60 z-10 opacity-45 sm:opacity-90"
             >
-              {t.heroTitle}
-            </h1>
-
-            <p className="text-sm sm:text-base text-sky-100/90 leading-relaxed max-w-2xl">
-              {t.heroDescription}
-            </p>
-
-            <div className="pt-1 flex items-center gap-2 text-xs text-emerald-200">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-300" />
-              <span>{t.privacyLine}</span>
+              <div className="absolute inset-x-4 top-6 bottom-2 rounded-full bg-sky-400/20 blur-2xl" />
+              <img
+                src="/cat-hero.png"
+                alt=""
+                className="relative w-full h-auto object-contain -rotate-2 drop-shadow-[0_14px_26px_rgba(7,35,48,0.55)]"
+                style={{
+                  maskImage:
+                    'radial-gradient(ellipse 90% 86% at 50% 42%, rgba(0,0,0,1) 50%, rgba(0,0,0,0.72) 76%, rgba(0,0,0,0) 100%)',
+                  WebkitMaskImage:
+                    'radial-gradient(ellipse 90% 86% at 50% 42%, rgba(0,0,0,1) 50%, rgba(0,0,0,0.72) 76%, rgba(0,0,0,0) 100%)',
+                }}
+              />
             </div>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-3xl px-4 sm:px-6 -mt-4 pb-12 z-10">
+      <main className="relative flex-1 mx-auto w-full max-w-3xl px-4 sm:px-6 -mt-4 pb-12 z-10">
         <ReportFormWizard locale={locale} />
       </main>
     </div>
