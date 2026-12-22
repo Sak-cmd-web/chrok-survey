@@ -134,6 +134,19 @@ function RoadFloodFrequencyPicker({
   );
 }
 
+function renderHighlightedOptionalText(text: string) {
+  const match = text.match(/^(.*?)(\((?:optional|Optional|មិនបង្ខំ|បើមាន)\))$/);
+  if (!match) return text;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <span>{match[1].trimEnd()}</span>
+      <span className="inline-flex items-center rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+        {match[2]}
+      </span>
+    </span>
+  );
+}
+
 function QuestionHeader({
   number,
   category,
@@ -179,13 +192,21 @@ function QuestionHeader({
           {required ? (
             <span className="text-rose-600">*</span>
           ) : (
-            <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 align-middle">
+            <span className="inline-flex items-center rounded-full bg-amber-100 border border-amber-300 px-2.5 py-0.5 text-xs font-bold text-amber-900 align-middle">
               {optionalLabel}
             </span>
           )}
         </h2>
         {subtitle && (
-          <p className="text-xs sm:text-sm text-slate-500">{subtitle}</p>
+          <p
+            className={
+              required
+                ? 'text-xs sm:text-sm text-slate-500'
+                : 'inline-block rounded-lg bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs sm:text-sm font-semibold text-amber-950'
+            }
+          >
+            {subtitle}
+          </p>
         )}
       </div>
       {completed && (
@@ -872,7 +893,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                   htmlFor="flood-road-name"
                   className="block text-xs font-semibold text-slate-700 mb-1.5"
                 >
-                  {t.q4.roadNameLabel}
+                  {renderHighlightedOptionalText(t.q4.roadNameLabel)}
                 </label>
                 <input
                   id="flood-road-name"
@@ -889,7 +910,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                   htmlFor="flood-location-desc"
                   className="block text-xs font-semibold text-slate-700 mb-1.5"
                 >
-                  {t.q4.descriptionLabel}
+                  {renderHighlightedOptionalText(t.q4.descriptionLabel)}
                 </label>
                 <input
                   id="flood-location-desc"
@@ -955,7 +976,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                       htmlFor="observed-flood-road-name"
                       className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      {t.q4.roadNameLabel}
+                      {renderHighlightedOptionalText(t.q4.roadNameLabel)}
                     </label>
                     <input
                       id="observed-flood-road-name"
@@ -972,7 +993,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                       htmlFor="observed-flood-location-desc"
                       className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      {t.q4.descriptionLabel}
+                      {renderHighlightedOptionalText(t.q4.descriptionLabel)}
                     </label>
                     <input
                       id="observed-flood-location-desc"
@@ -1345,7 +1366,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               <span className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-brand-700 shrink-0" />
                 <span>{t.q9.provideOption}</span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                <span className="rounded-full bg-amber-100 border border-amber-300 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
                   {t.optionalTag}
                 </span>
               </span>
@@ -1379,7 +1400,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
                       htmlFor="other-flood-road-name"
                       className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      {t.q9.roadNameLabel}
+                      {renderHighlightedOptionalText(t.q9.roadNameLabel)}
                     </label>
                     <input
                       id="other-flood-road-name"
@@ -1448,7 +1469,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
               htmlFor="app-feedback-comment"
               className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
-              {t.qApp.commentLabel}
+              {renderHighlightedOptionalText(t.qApp.commentLabel)}
             </label>
             <textarea
               id="app-feedback-comment"
