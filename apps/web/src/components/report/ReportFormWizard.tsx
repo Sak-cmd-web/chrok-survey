@@ -226,9 +226,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const [roadFloodedExperience, setRoadFloodedExperience] = useState<
     RoadFloodedExperience | ''
   >('');
-  const [observedFloodChoice, setObservedFloodChoice] = useState<
-    'provide' | 'skip' | null
-  >(null);
   const [floodPin, setFloodPin] = useState<SelectedMapLocation | null>(null);
   const [floodRoadFrequency, setFloodRoadFrequency] = useState<
     RoadFloodFrequency | ''
@@ -250,9 +247,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const [floodDuration, setFloodDuration] = useState<FloodDuration | ''>('');
 
   // Question 10 (Pathway 1 optional another flooded road)
-  const [otherFloodChoice, setOtherFloodChoice] = useState<
-    'provide' | 'skip' | null
-  >(null);
   const [otherFloodPin, setOtherFloodPin] =
     useState<SelectedMapLocation | null>(null);
   const [otherFloodFrequency, setOtherFloodFrequency] = useState<
@@ -322,7 +316,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     setCommunes([]);
     setAreaFloodFrequency('');
     setRoadFloodedExperience('');
-    setObservedFloodChoice(null);
     setFloodPin(null);
     setFloodRoadFrequency('');
     setFloodRoadName('');
@@ -333,7 +326,6 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     setFloodTimePeriod('');
     setFloodDepth('');
     setFloodDuration('');
-    setOtherFloodChoice(null);
     setOtherFloodPin(null);
     setOtherFloodFrequency('');
     setOtherFloodRoadName('');
@@ -354,19 +346,14 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const isPathwayYes = roadFloodedExperience === 'Yes';
   const isPathwayObserved =
     roadFloodedExperience === 'No' || roadFloodedExperience === 'Not sure';
-  const showWhenQuestions =
-    isPathwayYes || (isPathwayObserved && observedFloodChoice === 'provide');
+  const hasObservedPin = isPathwayObserved && floodPin !== null;
+  const showWhenQuestions = isPathwayYes || hasObservedPin;
 
-  const q4Done = isPathwayYes
-    ? Boolean(floodPin?.confirmed && floodRoadFrequency)
-    : isPathwayObserved
-      ? observedFloodChoice === 'provide' &&
-        Boolean(floodPin?.confirmed && floodRoadFrequency)
-      : false;
+  const q4Done = Boolean(floodPin?.confirmed && floodRoadFrequency);
   const q4IncompletePin =
     isPathwayObserved &&
-    observedFloodChoice === 'provide' &&
-    !(floodPin?.confirmed && floodRoadFrequency);
+    floodPin !== null &&
+    !(floodPin.confirmed && floodRoadFrequency);
 
   const q5Done = Boolean(
     floodDateType === 'not_sure' || selectedFloodMonths.length > 0,
@@ -374,20 +361,16 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const q6Done = Boolean(floodTimePeriod);
   const q7Done = Boolean(floodDepth);
   const q8Done = Boolean(floodDuration);
-  const q9Done = Boolean(
-    otherFloodChoice === 'skip' ||
-      (otherFloodChoice === 'provide' &&
-        Boolean(otherFloodPin?.confirmed && otherFloodFrequency)),
-  );
+  const q9Done = Boolean(otherFloodPin?.confirmed && otherFloodFrequency);
   const q9IncompletePin =
     isPathwayYes &&
-    otherFloodChoice === 'provide' &&
-    !(otherFloodPin?.confirmed && otherFloodFrequency);
+    otherFloodPin !== null &&
+    !(otherFloodPin.confirmed && otherFloodFrequency);
   const qAppDone = Boolean(appInterest);
 
   const totalQuestions = isPathwayYes
     ? 10
-    : isPathwayObserved && observedFloodChoice === 'provide'
+    : hasObservedPin
       ? 8
       : isPathwayObserved
         ? 5
@@ -405,7 +388,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
         q8Done,
         qAppDone,
       ].filter(Boolean).length
-    : isPathwayObserved && observedFloodChoice === 'provide'
+    : hasObservedPin
       ? [
           qAgeDone,
           q1Done,
@@ -465,11 +448,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       }
     }
 
-    if (isPathwayObserved && observedFloodChoice === 'provide') {
-      if (!floodPin) {
-        setValidationError(t.validation.q4Pin);
-        return;
-      }
+    if (isPathwayObserved && floodPin) {
       if (!floodPin.confirmed) {
         setValidationError(t.validation.q4Confirm);
         return;
@@ -506,8 +485,8 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       }
     }
 
-    if (isPathwayYes && otherFloodChoice === 'provide') {
-      if (!otherFloodPin || !otherFloodPin.confirmed) {
+    if (isPathwayYes && otherFloodPin) {
+      if (!otherFloodPin.confirmed) {
         setValidationError(t.validation.q9Confirm);
         return;
       }
@@ -522,9 +501,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       return;
     }
 
-    const includeFloodPin =
-      (isPathwayYes && floodPin) ||
-      (isPathwayObserved && observedFloodChoice === 'provide' && floodPin);
+    const includeFloodPin = Boolean(floodPin);
 
     const sortedFloodMonths = [...selectedFloodMonths].sort();
     const effectiveFloodDate =
@@ -563,7 +540,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             floodDuration: floodDuration as FloodDuration,
           }
         : {}),
-      ...(isPathwayYes && otherFloodChoice === 'provide' && otherFloodPin
+      ...(isPathwayYes && otherFloodPin
         ? {
             otherFloodLocation: {
               latitude: otherFloodPin.latitude,
@@ -945,98 +922,76 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             completed={q4Done}
           />
 
-          <div>
-            <button
-              type="button"
-              aria-pressed={observedFloodChoice === 'provide'}
-              onClick={() => {
-                if (observedFloodChoice === 'provide') {
-                  setObservedFloodChoice(null);
-                  setFloodPin(null);
+          <div className="space-y-4">
+            <RoadLocationPicker
+              value={floodPin}
+              onChange={(nextPin) => {
+                setFloodPin(nextPin);
+                if (!nextPin) {
                   setFloodRoadFrequency('');
                   setFloodRoadName('');
                   setFloodLocationDescription('');
                   setSelectedFloodMonths([]);
                   setFloodDateType('');
                   setFloodTimePeriod('');
-                } else {
-                  setObservedFloodChoice('provide');
                 }
               }}
-              className={`w-full sm:w-auto rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between gap-3 ${
-                observedFloodChoice === 'provide'
-                  ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-brand-700" />
-                {t.q4.observedProvideOption}
-              </span>
-              {observedFloodChoice === 'provide' && (
-                <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
-              )}
-            </button>
+              focusProvince={selectedProvince}
+              pinColor="red"
+              confirmLabel={t.q4.observedMapConfirm}
+              labels={t.map}
+            />
+
+            {floodPin && (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="observed-flood-road-name"
+                      className="block text-xs font-semibold text-slate-700 mb-1.5"
+                    >
+                      {t.q4.roadNameLabel}
+                    </label>
+                    <input
+                      id="observed-flood-road-name"
+                      type="text"
+                      maxLength={MAX_ROAD_NAME_LENGTH}
+                      value={floodRoadName}
+                      onChange={(e) => setFloodRoadName(e.target.value)}
+                      placeholder={t.q4.roadNamePlaceholder}
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="observed-flood-location-desc"
+                      className="block text-xs font-semibold text-slate-700 mb-1.5"
+                    >
+                      {t.q4.descriptionLabel}
+                    </label>
+                    <input
+                      id="observed-flood-location-desc"
+                      type="text"
+                      maxLength={MAX_LOCATION_DESCRIPTION_LENGTH}
+                      value={floodLocationDescription}
+                      onChange={(e) =>
+                        setFloodLocationDescription(e.target.value)
+                      }
+                      placeholder={t.q4.descriptionPlaceholder}
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                    />
+                  </div>
+                </div>
+
+                <RoadFloodFrequencyPicker
+                  label={t.roadFloodFrequency.label}
+                  value={floodRoadFrequency}
+                  onChange={setFloodRoadFrequency}
+                  optionLabels={t.roadFloodFrequency.options}
+                />
+              </>
+            )}
           </div>
-
-          {observedFloodChoice === 'provide' && (
-            <div className="space-y-4 pt-1">
-              <RoadLocationPicker
-                value={floodPin}
-                onChange={setFloodPin}
-                focusProvince={selectedProvince}
-                pinColor="red"
-                confirmLabel={t.q4.observedMapConfirm}
-                labels={t.map}
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="observed-flood-road-name"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
-                  >
-                    {t.q4.roadNameLabel}
-                  </label>
-                  <input
-                    id="observed-flood-road-name"
-                    type="text"
-                    maxLength={MAX_ROAD_NAME_LENGTH}
-                    value={floodRoadName}
-                    onChange={(e) => setFloodRoadName(e.target.value)}
-                    placeholder={t.q4.roadNamePlaceholder}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="observed-flood-location-desc"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
-                  >
-                    {t.q4.descriptionLabel}
-                  </label>
-                  <input
-                    id="observed-flood-location-desc"
-                    type="text"
-                    maxLength={MAX_LOCATION_DESCRIPTION_LENGTH}
-                    value={floodLocationDescription}
-                    onChange={(e) =>
-                      setFloodLocationDescription(e.target.value)
-                    }
-                    placeholder={t.q4.descriptionPlaceholder}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
-                  />
-                </div>
-              </div>
-
-              <RoadFloodFrequencyPicker
-                label={t.roadFloodFrequency.label}
-                value={floodRoadFrequency}
-                onChange={setFloodRoadFrequency}
-                optionLabels={t.roadFloodFrequency.options}
-              />
-            </div>
-          )}
         </section>
       )}
 
@@ -1362,97 +1317,51 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             completed={q9Done}
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              aria-pressed={otherFloodChoice === 'provide'}
-              onClick={() => {
-                if (otherFloodChoice === 'provide') {
-                  setOtherFloodChoice(null);
-                  setOtherFloodPin(null);
-                  setOtherFloodFrequency('');
-                  setOtherFloodRoadName('');
-                } else {
-                  setOtherFloodChoice('provide');
-                }
-              }}
-              className={`rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between ${
-                otherFloodChoice === 'provide'
-                  ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-brand-700" />
-                {t.q9.provideOption}
-              </span>
-              {otherFloodChoice === 'provide' && (
-                <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
-              )}
-            </button>
-            <button
-              type="button"
-              aria-pressed={otherFloodChoice === 'skip'}
-              onClick={() => {
-                if (otherFloodChoice === 'skip') {
-                  setOtherFloodChoice(null);
-                } else {
-                  setOtherFloodChoice('skip');
-                  setOtherFloodPin(null);
+          <div className="space-y-4">
+            <RoadLocationPicker
+              value={otherFloodPin}
+              onChange={(nextPin) => {
+                setOtherFloodPin(nextPin);
+                if (!nextPin) {
                   setOtherFloodFrequency('');
                   setOtherFloodRoadName('');
                 }
               }}
-              className={`rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between ${
-                otherFloodChoice === 'skip'
-                  ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <span>{t.q9.skipOption}</span>
-              {otherFloodChoice === 'skip' && (
-                <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
-              )}
-            </button>
-          </div>
+              focusProvince={selectedProvince}
+              pinColor="red"
+              confirmLabel={t.q9.mapConfirm}
+              labels={t.map}
+            />
 
-          {otherFloodChoice === 'provide' && (
-            <div className="space-y-4 pt-1">
-              <RoadLocationPicker
-                value={otherFloodPin}
-                onChange={setOtherFloodPin}
-                focusProvince={selectedProvince}
-                pinColor="red"
-                confirmLabel={t.q9.mapConfirm}
-                labels={t.map}
-              />
+            {otherFloodPin && (
+              <>
+                <div>
+                  <label
+                    htmlFor="other-flood-road-name"
+                    className="block text-xs font-semibold text-slate-700 mb-1.5"
+                  >
+                    {t.q9.roadNameLabel}
+                  </label>
+                  <input
+                    id="other-flood-road-name"
+                    type="text"
+                    maxLength={MAX_ROAD_NAME_LENGTH}
+                    value={otherFloodRoadName}
+                    onChange={(e) => setOtherFloodRoadName(e.target.value)}
+                    placeholder={t.q9.roadNamePlaceholder}
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                  />
+                </div>
 
-              <div>
-                <label
-                  htmlFor="other-flood-road-name"
-                  className="block text-xs font-semibold text-slate-700 mb-1.5"
-                >
-                  {t.q9.roadNameLabel}
-                </label>
-                <input
-                  id="other-flood-road-name"
-                  type="text"
-                  maxLength={MAX_ROAD_NAME_LENGTH}
-                  value={otherFloodRoadName}
-                  onChange={(e) => setOtherFloodRoadName(e.target.value)}
-                  placeholder={t.q9.roadNamePlaceholder}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                <RoadFloodFrequencyPicker
+                  label={t.roadFloodFrequency.label}
+                  value={otherFloodFrequency}
+                  onChange={setOtherFloodFrequency}
+                  optionLabels={t.roadFloodFrequency.options}
                 />
-              </div>
-
-              <RoadFloodFrequencyPicker
-                label={t.roadFloodFrequency.label}
-                value={otherFloodFrequency}
-                onChange={setOtherFloodFrequency}
-                optionLabels={t.roadFloodFrequency.options}
-              />
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </section>
       )}
 
@@ -1460,13 +1369,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       {q3Done && (
         <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-sm space-y-4">
           <QuestionHeader
-            number={
-              isPathwayYes
-                ? '11'
-                : observedFloodChoice === 'provide'
-                  ? '08'
-                  : '06'
-            }
+            number={isPathwayYes ? '11' : hasObservedPin ? '08' : '06'}
             category={t.qApp.category}
             title={t.qApp.title}
             subtitle={t.qApp.subtitle}

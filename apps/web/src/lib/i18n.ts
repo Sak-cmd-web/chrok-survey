@@ -283,7 +283,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       descriptionPlaceholder: 'e.g., In front of the market or bridge',
       observedTitle: 'Which road or street have you once seen flooded?',
       observedSubtitle:
-        'Optional — tap below to pin a road you once saw flooded on the map, or leave unselected.',
+        'Optional — tap the map below to pin a road you once saw flooded, or leave blank.',
       observedProvideOption: 'Pin a road I once saw flooded',
       observedSkipOption: 'No, I have not seen any — Skip',
       observedMapInstruction:
@@ -360,7 +360,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       category: 'Other Flooded Road',
       title: 'Have you seen another road or street that also got flooded?',
       subtitle:
-        'Optional — pin another flooded road on the map, or skip.',
+        'Optional — tap the map below to pin another flooded road, or leave blank.',
       provideOption: 'Pin another flooded road',
       skipOption: 'Skip — No other road',
       mapInstruction:
@@ -548,7 +548,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       descriptionPlaceholder: 'ឧ. នៅមុខផ្សារ ឬក្បែរស្ពាន',
       observedTitle: 'តើផ្លូវ ឬវិថីមួយណាដែលអ្នកធ្លាប់បានឃើញលិចទឹក?',
       observedSubtitle:
-        'មិនបង្ខំ — ចុចខាងក្រោមដើម្បីកំណត់ផ្លូវដែលអ្នកធ្លាប់ឃើញលិចទឹកនៅលើផែនទី ឬមិនបាច់ជ្រើសរើស។',
+        'មិនបង្ខំ — ចុចលើផែនទីខាងក្រោមដើម្បីដាក់ម្ជុលលើផ្លូវដែលអ្នកធ្លាប់ឃើញលិចទឹក ឬទុកចោល។',
       observedProvideOption: 'កំណត់ផ្លូវដែលខ្ញុំធ្លាប់ឃើញលិចទឹក',
       observedSkipOption: 'ទេ ខ្ញុំមិនធ្លាប់ឃើញទេ — រំលង',
       observedMapInstruction:
@@ -624,7 +624,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       category: 'ផ្លូវលិចទឹកផ្សេងទៀត',
       title: 'តើអ្នកធ្លាប់ឃើញផ្លូវ ឬវិថីផ្សេងទៀតដែលលិចទឹកដែរឬទេ?',
       subtitle:
-        'មិនបង្ខំ — កំណត់ទីតាំងផ្លូវលិចទឹកមួយទៀតនៅលើផែនទី ឬរំលង។',
+        'មិនបង្ខំ — ចុចលើផែនទីខាងក្រោមដើម្បីដាក់ម្ជុលលើផ្លូវលិចទឹកមួយទៀត ឬទុកចោល។',
       provideOption: 'កំណត់ផ្លូវលិចទឹកមួយទៀត',
       skipOption: 'រំលង — មិនមានទេ',
       mapInstruction:
