@@ -179,7 +179,7 @@ function QuestionHeader({
           {required ? (
             <span className="text-rose-600">*</span>
           ) : (
-            <span className="text-xs font-medium text-slate-400">
+            <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 align-middle">
               {optionalLabel}
             </span>
           )}
@@ -247,6 +247,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const [floodDuration, setFloodDuration] = useState<FloodDuration | ''>('');
 
   // Question 10 (Pathway 1 optional another flooded road)
+  const [showOtherFloodMap, setShowOtherFloodMap] = useState(false);
   const [otherFloodPin, setOtherFloodPin] =
     useState<SelectedMapLocation | null>(null);
   const [otherFloodFrequency, setOtherFloodFrequency] = useState<
@@ -326,6 +327,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
     setFloodTimePeriod('');
     setFloodDepth('');
     setFloodDuration('');
+    setShowOtherFloodMap(false);
     setOtherFloodPin(null);
     setOtherFloodFrequency('');
     setOtherFloodRoadName('');
@@ -361,9 +363,12 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
   const q6Done = Boolean(floodTimePeriod);
   const q7Done = Boolean(floodDepth);
   const q8Done = Boolean(floodDuration);
-  const q9Done = Boolean(otherFloodPin?.confirmed && otherFloodFrequency);
+  const q9Done = Boolean(
+    showOtherFloodMap && otherFloodPin?.confirmed && otherFloodFrequency,
+  );
   const q9IncompletePin =
     isPathwayYes &&
+    showOtherFloodMap &&
     otherFloodPin !== null &&
     !(otherFloodPin.confirmed && otherFloodFrequency);
   const qAppDone = Boolean(appInterest);
@@ -485,7 +490,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
       }
     }
 
-    if (isPathwayYes && otherFloodPin) {
+    if (isPathwayYes && showOtherFloodMap && otherFloodPin) {
       if (!otherFloodPin.confirmed) {
         setValidationError(t.validation.q9Confirm);
         return;
@@ -540,7 +545,7 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             floodDuration: floodDuration as FloodDuration,
           }
         : {}),
-      ...(isPathwayYes && otherFloodPin
+      ...(isPathwayYes && showOtherFloodMap && otherFloodPin
         ? {
             otherFloodLocation: {
               latitude: otherFloodPin.latitude,
@@ -1317,51 +1322,86 @@ export function ReportFormWizard({ locale = 'en' }: ReportFormWizardProps) {
             completed={q9Done}
           />
 
-          <div className="space-y-4">
-            <RoadLocationPicker
-              value={otherFloodPin}
-              onChange={(nextPin) => {
-                setOtherFloodPin(nextPin);
-                if (!nextPin) {
+          <div>
+            <button
+              type="button"
+              aria-pressed={showOtherFloodMap}
+              onClick={() => {
+                if (showOtherFloodMap) {
+                  setShowOtherFloodMap(false);
+                  setOtherFloodPin(null);
                   setOtherFloodFrequency('');
                   setOtherFloodRoadName('');
+                } else {
+                  setShowOtherFloodMap(true);
                 }
               }}
-              focusProvince={selectedProvince}
-              pinColor="red"
-              confirmLabel={t.q9.mapConfirm}
-              labels={t.map}
-            />
-
-            {otherFloodPin && (
-              <>
-                <div>
-                  <label
-                    htmlFor="other-flood-road-name"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
-                  >
-                    {t.q9.roadNameLabel}
-                  </label>
-                  <input
-                    id="other-flood-road-name"
-                    type="text"
-                    maxLength={MAX_ROAD_NAME_LENGTH}
-                    value={otherFloodRoadName}
-                    onChange={(e) => setOtherFloodRoadName(e.target.value)}
-                    placeholder={t.q9.roadNamePlaceholder}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
-                  />
-                </div>
-
-                <RoadFloodFrequencyPicker
-                  label={t.roadFloodFrequency.label}
-                  value={otherFloodFrequency}
-                  onChange={setOtherFloodFrequency}
-                  optionLabels={t.roadFloodFrequency.options}
-                />
-              </>
-            )}
+              className={`w-full sm:w-auto rounded-xl border px-4 py-3.5 text-sm font-medium transition-all flex items-center justify-between gap-3 ${
+                showOtherFloodMap
+                  ? 'border-brand-700 bg-brand-50 text-brand-950 ring-2 ring-brand-200 shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-brand-700 shrink-0" />
+                <span>{t.q9.provideOption}</span>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                  {t.optionalTag}
+                </span>
+              </span>
+              {showOtherFloodMap && (
+                <CheckCircle2 className="w-4 h-4 text-brand-700 shrink-0" />
+              )}
+            </button>
           </div>
+
+          {showOtherFloodMap && (
+            <div className="space-y-4 pt-1">
+              <RoadLocationPicker
+                value={otherFloodPin}
+                onChange={(nextPin) => {
+                  setOtherFloodPin(nextPin);
+                  if (!nextPin) {
+                    setOtherFloodFrequency('');
+                    setOtherFloodRoadName('');
+                  }
+                }}
+                focusProvince={selectedProvince}
+                pinColor="red"
+                confirmLabel={t.q9.mapConfirm}
+                labels={t.map}
+              />
+
+              {otherFloodPin && (
+                <>
+                  <div>
+                    <label
+                      htmlFor="other-flood-road-name"
+                      className="block text-xs font-semibold text-slate-700 mb-1.5"
+                    >
+                      {t.q9.roadNameLabel}
+                    </label>
+                    <input
+                      id="other-flood-road-name"
+                      type="text"
+                      maxLength={MAX_ROAD_NAME_LENGTH}
+                      value={otherFloodRoadName}
+                      onChange={(e) => setOtherFloodRoadName(e.target.value)}
+                      placeholder={t.q9.roadNamePlaceholder}
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                    />
+                  </div>
+
+                  <RoadFloodFrequencyPicker
+                    label={t.roadFloodFrequency.label}
+                    value={otherFloodFrequency}
+                    onChange={setOtherFloodFrequency}
+                    optionLabels={t.roadFloodFrequency.options}
+                  />
+                </>
+              )}
+            </div>
+          )}
         </section>
       )}
 

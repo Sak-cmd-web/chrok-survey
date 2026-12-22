@@ -360,7 +360,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       category: 'Other Flooded Road',
       title: 'Have you seen another road or street that also got flooded?',
       subtitle:
-        'Optional — tap the map below to pin another flooded road, or leave blank.',
+        'Optional — tap the button below to pin another flooded road on the map, or leave unselected.',
       provideOption: 'Pin another flooded road',
       skipOption: 'Skip — No other road',
       mapInstruction:
@@ -429,7 +429,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       q9Choice:
         'Question 10: Please pin another flooded road or choose "Skip — No other road".',
       q9Confirm:
-        'Question 10: Please click "Confirm other flooded road" below the map, or choose "Skip — No other road".',
+        'Question 10: Please click "Confirm other flooded road" below the map, or clear the pin.',
       q9RoadFrequency:
         'Question 10: Please select how often the other pinned road floods.',
       qApp: 'Please select whether you would use a flood report app.',
@@ -624,7 +624,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       category: 'ផ្លូវលិចទឹកផ្សេងទៀត',
       title: 'តើអ្នកធ្លាប់ឃើញផ្លូវ ឬវិថីផ្សេងទៀតដែលលិចទឹកដែរឬទេ?',
       subtitle:
-        'មិនបង្ខំ — ចុចលើផែនទីខាងក្រោមដើម្បីដាក់ម្ជុលលើផ្លូវលិចទឹកមួយទៀត ឬទុកចោល។',
+        'មិនបង្ខំ — ចុចប៊ូតុងខាងក្រោមដើម្បីដាក់ម្ជុលលើផ្លូវលិចទឹកមួយទៀត ឬមិនបាច់ជ្រើសរើស។',
       provideOption: 'កំណត់ផ្លូវលិចទឹកមួយទៀត',
       skipOption: 'រំលង — មិនមានទេ',
       mapInstruction:
@@ -692,7 +692,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       q9Choice:
         'សំណួរទី ១០៖ សូមកំណត់ផ្លូវលិចទឹកមួយទៀត ឬជ្រើសរើស "រំលង — មិនមានទេ"។',
       q9Confirm:
-        'សំណួរទី ១០៖ សូមចុច "បញ្ជាក់ទីតាំងផ្លូវលិចទឹកមួយទៀត" ឬជ្រើសរើស "រំលង — មិនមានទេ"។',
+        'សំណួរទី ១០៖ សូមចុច "បញ្ជាក់ទីតាំងផ្លូវលិចទឹកមួយទៀត" នៅខាងក្រោមផែនទី ឬសម្អាតម្ជុល។',
       q9RoadFrequency:
         'សំណួរទី ១០៖ សូមជ្រើសរើសថាតើផ្លូវលិចទឹកផ្សេងទៀតនេះលិចទឹកញឹកញាប់ប៉ុណ្ណា។',
       qApp: 'សូមជ្រើសរើសថាតើអ្នកនឹងប្រើកម្មវិធីរាយការណ៍ទឹកលិចដែរឬទេ។',
